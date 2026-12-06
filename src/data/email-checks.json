@@ -1,0 +1,929 @@
+{
+  "generatedAt": "2026-12-06T06:50:00.647Z",
+  "source": "dns.google DNS-over-HTTPS",
+  "summary": {
+    "Google Workspace": 59,
+    "Security gateway": 5,
+    "Microsoft 365": 5
+  },
+  "domains": [
+    {
+      "domain": "razorpay.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:41.560Z"
+    },
+    {
+      "domain": "zeptonow.com",
+      "mx": [
+        "smtp.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:41.832Z"
+    },
+    {
+      "domain": "cred.club",
+      "mx": [
+        "smtp.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:42.114Z"
+    },
+    {
+      "domain": "meesho.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "aspmx2.googlemail.com",
+        "aspmx3.googlemail.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:42.385Z"
+    },
+    {
+      "domain": "postman.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:42.673Z"
+    },
+    {
+      "domain": "browserstack.com",
+      "mx": [
+        "smtp.google.com",
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "aspmx2.googlemail.com",
+        "aspmx3.googlemail.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:42.930Z"
+    },
+    {
+      "domain": "sarvam.ai",
+      "mx": [
+        "smtp.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:43.207Z"
+    },
+    {
+      "domain": "rapido.bike",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "inbound-smtp.eu-west-1.amazonaws.com",
+        "alt4.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:43.468Z"
+    },
+    {
+      "domain": "zetwerk.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "aspmx2.googlemail.com",
+        "aspmx3.googlemail.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:43.777Z"
+    },
+    {
+      "domain": "ofbusiness.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "aspmx2.googlemail.com",
+        "aspmx3.googlemail.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:44.058Z"
+    },
+    {
+      "domain": "spinny.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "aspmx2.googlemail.com",
+        "aspmx3.googlemail.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:44.321Z"
+    },
+    {
+      "domain": "cardekho.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "aspmx2.googlemail.com",
+        "aspmx3.googlemail.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:44.575Z"
+    },
+    {
+      "domain": "phonepe.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:44.873Z"
+    },
+    {
+      "domain": "navi.com",
+      "mx": [
+        "mxa-00adad01.gslb.pphosted.com",
+        "mxb-00adad01.gslb.pphosted.com",
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "aspmx3.googlemail.com",
+        "aspmx2.googlemail.com",
+        "inbound-smtp.us-east-1.amazonaws.com"
+      ],
+      "provider": "Security gateway",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:45.137Z"
+    },
+    {
+      "domain": "udaan.com",
+      "mx": [
+        "udaan-com.mail.protection.outlook.com"
+      ],
+      "provider": "Microsoft 365",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:45.413Z"
+    },
+    {
+      "domain": "jupiter.money",
+      "mx": [
+        "jupitermoney.in.tmes-in.trendmicro.com"
+      ],
+      "provider": "Security gateway",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:45.670Z"
+    },
+    {
+      "domain": "fi.money",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:45.930Z"
+    },
+    {
+      "domain": "scaler.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "aspmx3.googlemail.com",
+        "aspmx2.googlemail.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:46.239Z"
+    },
+    {
+      "domain": "quizizz.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "aspmx2.googlemail.com",
+        "aspmx3.googlemail.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:46.509Z"
+    },
+    {
+      "domain": "hasura.io",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "aspmx2.googlemail.com",
+        "aspmx3.googlemail.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:46.771Z"
+    },
+    {
+      "domain": "rocketlane.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "inbound-smtp.us-east-1.amazonaws.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com",
+        "zmyise7rtc7vcxavtcg5vwviuhbfo4gcpigqyrirbxsmevbq3gwa.mx-verification.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:47.065Z"
+    },
+    {
+      "domain": "skyroot.in",
+      "mx": [
+        "skyroot-in-1.fortimailcloud.com",
+        "skyroot-in-2.fortimailcloud.com",
+        "skyroot-in.mail.protection.outlook.com"
+      ],
+      "provider": "Security gateway",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:47.359Z"
+    },
+    {
+      "domain": "pixxel.space",
+      "mx": [
+        "smtp.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:47.626Z"
+    },
+    {
+      "domain": "agnikul.in",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": false,
+      "checkedAt": "2026-12-06T06:49:47.903Z"
+    },
+    {
+      "domain": "khatabook.com",
+      "mx": [
+        "d366665a.ess.barracudanetworks.com",
+        "d366665b.ess.barracudanetworks.com"
+      ],
+      "provider": "Security gateway",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:48.175Z"
+    },
+    {
+      "domain": "smallcase.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:48.565Z"
+    },
+    {
+      "domain": "ultrahuman.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "tpgzqpfbcofjvk3bogble33kxnbczfyvpnn5fuf7hcx3o6ufzqzq.mx-verification.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:48.822Z"
+    },
+    {
+      "domain": "cult.fit",
+      "mx": [
+        "smtp.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:49.086Z"
+    },
+    {
+      "domain": "atlan.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:49.353Z"
+    },
+    {
+      "domain": "yulu.bike",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:49.637Z"
+    },
+    {
+      "domain": "agrevolution.in",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:49.900Z"
+    },
+    {
+      "domain": "acko.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "ms49548554.msv1.invalid"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:50.152Z"
+    },
+    {
+      "domain": "olakrutrim.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com",
+        "ms40626950.msv1.invalid"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:50.436Z"
+    },
+    {
+      "domain": "unacademy.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "aspmx2.googlemail.com",
+        "aspmx3.googlemail.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:50.705Z"
+    },
+    {
+      "domain": "inmobi.com",
+      "mx": [
+        "inmobi-com.mail.protection.outlook.com"
+      ],
+      "provider": "Microsoft 365",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:51.027Z"
+    },
+    {
+      "domain": "sliceit.com",
+      "mx": [
+        "sliceit-com.mail.protection.outlook.com"
+      ],
+      "provider": "Microsoft 365",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:51.300Z"
+    },
+    {
+      "domain": "zerodha.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "aspmx2.googlemail.com",
+        "aspmx3.googlemail.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:51.562Z"
+    },
+    {
+      "domain": "truefoundry.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:51.826Z"
+    },
+    {
+      "domain": "gupshup.io",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:52.081Z"
+    },
+    {
+      "domain": "pocketfm.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:52.346Z"
+    },
+    {
+      "domain": "licious.in",
+      "mx": [
+        "aspmx.l.google.com",
+        "aspmx2.googlemail.com",
+        "aspmx3.googlemail.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:52.603Z"
+    },
+    {
+      "domain": "uniphore.com",
+      "mx": [
+        "uniphore-com.mail.protection.outlook.com"
+      ],
+      "provider": "Microsoft 365",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:52.882Z"
+    },
+    {
+      "domain": "signoz.io",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "aspmx3.googlemail.com",
+        "aspmx2.googlemail.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:53.145Z"
+    },
+    {
+      "domain": "last9.io",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:53.430Z"
+    },
+    {
+      "domain": "druva.com",
+      "mx": [
+        "smtp.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:53.683Z"
+    },
+    {
+      "domain": "neysa.ai",
+      "mx": [
+        "neysa-ai.mail.protection.outlook.com"
+      ],
+      "provider": "Microsoft 365",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:54.100Z"
+    },
+    {
+      "domain": "devrev.ai",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:54.351Z"
+    },
+    {
+      "domain": "harness.io",
+      "mx": [
+        "us-smtp-inbound-1.mimecast.com",
+        "us-smtp-inbound-2.mimecast.com"
+      ],
+      "provider": "Security gateway",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:54.613Z"
+    },
+    {
+      "domain": "juspay.io",
+      "mx": [
+        "smtp.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:54.887Z"
+    },
+    {
+      "domain": "cashfree.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "smtp.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "aspmx2.googlemail.com",
+        "aspmx3.googlemail.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:55.179Z"
+    },
+    {
+      "domain": "sprinto.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:55.498Z"
+    },
+    {
+      "domain": "cloudsek.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "aspmx3.googlemail.com",
+        "aspmx2.googlemail.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:55.781Z"
+    },
+    {
+      "domain": "appsmith.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:56.048Z"
+    },
+    {
+      "domain": "tooljet.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:56.316Z"
+    },
+    {
+      "domain": "hoppscotch.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": false,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:56.593Z"
+    },
+    {
+      "domain": "posthog.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:56.877Z"
+    },
+    {
+      "domain": "supabase.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:57.132Z"
+    },
+    {
+      "domain": "grafana.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:57.512Z"
+    },
+    {
+      "domain": "tailscale.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:57.788Z"
+    },
+    {
+      "domain": "pulumi.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:58.056Z"
+    },
+    {
+      "domain": "spacelift.io",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:58.346Z"
+    },
+    {
+      "domain": "honeycomb.io",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "aspmx2.googlemail.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:58.655Z"
+    },
+    {
+      "domain": "temporal.io",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:58.913Z"
+    },
+    {
+      "domain": "vercel.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "aspmx3.googlemail.com",
+        "aspmx2.googlemail.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:59.195Z"
+    },
+    {
+      "domain": "render.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:59.450Z"
+    },
+    {
+      "domain": "deel.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:59.714Z"
+    },
+    {
+      "domain": "remote.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:49:59.978Z"
+    },
+    {
+      "domain": "zapier.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "noreply.qemailserver.com",
+        "ms74255568.msv1.invalid"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:50:00.231Z"
+    },
+    {
+      "domain": "konghq.com",
+      "mx": [
+        "aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ],
+      "provider": "Google Workspace",
+      "spf": true,
+      "dmarc": true,
+      "checkedAt": "2026-12-06T06:50:00.496Z"
+    }
+  ]
+}
