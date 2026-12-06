@@ -18,7 +18,14 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      "public/**",
     ],
+  },
+  {
+    rules: {
+      // Plain apostrophes in JSX text are fine in modern React.
+      "react/no-unescaped-entities": "off",
+    },
   },
 ];
 

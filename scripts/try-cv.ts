@@ -9,7 +9,7 @@ import { rankFounders, bestPerCompany } from "../src/lib/match";
   for (let i = 1; i <= doc.numPages; i++) {
     const c = await (await doc.getPage(i)).getTextContent();
     let lastY: number | null = null;
-    for (const it of c.items as any[]) { const y = it.transform[5]; if (lastY !== null && Math.abs(y - lastY) > 2) text += "\n"; text += it.str; lastY = y; }
+    for (const it of c.items as { str: string; transform: number[] }[]) { const y = it.transform[5]; if (lastY !== null && Math.abs(y - lastY) > 2) text += "\n"; text += it.str; lastY = y; }
     text += "\n";
   }
   const facts = extractFacts(text);

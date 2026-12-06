@@ -62,6 +62,8 @@ export type MatchReason = {
   weight: number;
   /** For skill matches: which concept matched (see CONCEPTS in match.ts). */
   conceptId?: string;
+  /** Mid-sentence wording for skill concepts, e.g. "open source". */
+  phrase?: string;
   /** A line quoted from the user's own CV that proves this link. */
   evidence?: string;
 };

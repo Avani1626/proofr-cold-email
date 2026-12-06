@@ -9,11 +9,13 @@ import { emptyFacts } from "./extract";
 import type { Draft, OutreachRecord, OutreachStatus, UserFacts } from "./types";
 
 export type RegionFilter = "all" | "India" | "Global";
+export type Answers = { hometown: string; outside: string; looking: string };
 
 type State = {
   cvText: string;
   cvFileName: string;
   facts: UserFacts;
+  answers: Answers;
   extractedAt?: number;
   drafts: Record<string, Draft>;
   outreach: Record<string, OutreachRecord>;
@@ -24,6 +26,7 @@ type State = {
 
   setCv: (text: string, fileName: string, facts: UserFacts) => void;
   setFacts: (f: Partial<UserFacts>) => void;
+  setAnswers: (a: Partial<Answers>) => void;
   setDraft: (d: Draft) => void;
   setStatus: (founderId: string, status: OutreachStatus, note?: string) => void;
   setFollowUp: (founderId: string, at?: number) => void;
@@ -39,6 +42,7 @@ const initial = {
   cvText: "",
   cvFileName: "",
   facts: emptyFacts(),
+  answers: { hometown: "", outside: "", looking: "" } as Answers,
   drafts: {},
   outreach: {},
   selected: [],
@@ -54,6 +58,11 @@ export const useApp = create<State>()(
       setCv: (cvText, cvFileName, facts) =>
         set((s) => ({ cvText, cvFileName, facts, extractedAt: Date.now(), testEmail: s.testEmail || facts.email })),
       setFacts: (f) => set((s) => ({ facts: { ...s.facts, ...f } })),
+      setAnswers: (a) =>
+        set((s) => {
+          const answers = { ...s.answers, ...a };
+          return { answers, facts: { ...s.facts, hometown: answers.hometown, goal: answers.looking || s.facts.goal } };
+        }),
       setDraft: (d) =>
         set((s) => {
           const prev = s.outreach[d.founderId];
@@ -103,3 +112,8 @@ export const STATUS_LABEL: Record<OutreachStatus, string> = {
   call_booked: "Call booked",
   no_reply: "No reply",
 };
+
+/** CV text plus the user's answers: everything matching and evidence may draw on. */
+export function profileText(cvText: string, a: Answers) {
+  return [cvText, a.outside && `Outside work: ${a.outside}`, a.looking && `Looking for: ${a.looking}`].filter(Boolean).join("\n");
+}

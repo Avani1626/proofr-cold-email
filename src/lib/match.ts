@@ -26,6 +26,8 @@ export const WEIGHTS = {
 type Concept = {
   id: string;
   label: string;
+  /** How the concept reads mid-sentence ("open source", not "Open source"). */
+  phrase?: string;
   weight: number;
   userTerms: string[];
   companyTerms: string[];
@@ -33,24 +35,24 @@ type Concept = {
 
 export const CONCEPTS: Concept[] = [
   { id: "otel", label: "OpenTelemetry", weight: 18, userTerms: ["opentelemetry", "otel"], companyTerms: ["opentelemetry"] },
-  { id: "observability", label: "Observability", weight: 12, userTerms: ["prometheus", "grafana", "alertmanager", "observability", "cloudwatch", "monitoring", "alerting"], companyTerms: ["observability", "prometheus", "grafana", "sre", "tracing", "apm"] },
+  { id: "observability", label: "Observability", phrase: "observability", weight: 12, userTerms: ["prometheus", "grafana", "alertmanager", "observability", "cloudwatch", "monitoring", "alerting"], companyTerms: ["observability", "prometheus", "grafana", "sre", "tracing", "apm"] },
   { id: "k8s", label: "Kubernetes", weight: 12, userTerms: ["kubernetes", "k8s", "helm"], companyTerms: ["kubernetes"] },
-  { id: "iac", label: "Infrastructure as code", weight: 14, userTerms: ["terraform", "infrastructure as code", "pulumi", "cloudformation", "opentofu"], companyTerms: ["terraform", "infrastructure as code", "opentofu"] },
+  { id: "iac", label: "Infrastructure as code", phrase: "infrastructure as code", weight: 14, userTerms: ["terraform", "infrastructure as code", "pulumi", "cloudformation", "opentofu"], companyTerms: ["terraform", "infrastructure as code", "opentofu"] },
   { id: "cicd", label: "CI/CD", weight: 9, userTerms: ["github actions", "ci/cd", "jenkins", "gitlab ci", "pipelines"], companyTerms: ["ci/cd", "devops"] },
-  { id: "payments", label: "Payments", weight: 14, userTerms: ["payments", "payment", "fintech", "upi", "payouts", "cross-border"], companyTerms: ["payments", "upi", "cross-border", "payroll", "eor", "payouts"] },
-  { id: "security", label: "Cloud security", weight: 10, userTerms: ["least-privilege", "least privilege", "iam", "oauth", "jwt", "cognito", "security", "rbac"], companyTerms: ["security", "zero trust", "compliance", "soc 2"] },
-  { id: "cloud", label: "Cloud", weight: 8, userTerms: ["aws", "gcp", "azure", "lambda", "serverless", "cloud"], companyTerms: ["cloud", "aws", "serverless", "paas", "gpu", "hosting"] },
-  { id: "oss", label: "Open source", weight: 10, userTerms: ["open source", "open-source", "pull request", "contributor", "upstream"], companyTerms: ["open source"] },
-  { id: "workflows", label: "Workflows & distributed systems", weight: 8, userTerms: ["step functions", "sqs", "state machine", "workflow", "distributed"], companyTerms: ["workflows", "distributed systems"] },
-  { id: "networking", label: "Networking", weight: 8, userTerms: ["networking", "vpn", "vpc", "wireguard"], companyTerms: ["networking", "wireguard", "api gateway", "service mesh"] },
-  { id: "fullstack", label: "Full-stack", weight: 8, userTerms: ["react", "next.js", "node.js", "full stack", "full-stack", "typescript", "javascript", "frontend"], companyTerms: ["full stack", "next.js", "frontend"] },
-  { id: "ai", label: "AI / ML", weight: 8, userTerms: ["llm", "machine learning", "deep learning", "pytorch", "ai ", "nlp"], companyTerms: ["ai", "llm", "mlops", "gpu", "conversational ai"] },
-  { id: "api", label: "APIs & integrations", weight: 6, userTerms: ["rest api", "apis", "webhook", "webhooks", "graphql"], companyTerms: ["api", "integrations", "webhooks", "graphql", "api gateway"] },
-  { id: "data", label: "Databases", weight: 6, userTerms: ["postgres", "postgresql", "dynamodb", "sql", "database", "mongodb"], companyTerms: ["postgres", "data", "database"] },
-  { id: "devtools", label: "Developer tools", weight: 6, userTerms: ["developer tools", "devtools", "sdk", "cli"], companyTerms: ["devtools", "developer tools"] },
-  { id: "edu", label: "Education", weight: 8, userTerms: ["teaching", "tutor", "tutoring", "edtech"], companyTerms: ["edtech"] },
-  { id: "consumer", label: "Consumer products", weight: 6, userTerms: ["consumer", "growth", "b2c"], companyTerms: ["consumer", "d2c"] },
-  { id: "space", label: "Space & deep tech", weight: 10, userTerms: ["aerospace", "satellite", "rocket", "space"], companyTerms: ["space", "satellites", "deep tech"] },
+  { id: "payments", label: "Payments", phrase: "payments", weight: 14, userTerms: ["payments", "payment", "fintech", "upi", "payouts", "cross-border"], companyTerms: ["payments", "upi", "cross-border", "payroll", "eor", "payouts"] },
+  { id: "security", label: "Cloud security", phrase: "cloud security", weight: 10, userTerms: ["least-privilege", "least privilege", "iam", "oauth", "jwt", "cognito", "security", "rbac"], companyTerms: ["security", "zero trust", "compliance", "soc 2"] },
+  { id: "cloud", label: "Cloud", phrase: "cloud infrastructure", weight: 8, userTerms: ["aws", "gcp", "azure", "lambda", "serverless", "cloud"], companyTerms: ["cloud", "aws", "serverless", "paas", "gpu", "hosting"] },
+  { id: "oss", label: "Open source", phrase: "open source", weight: 10, userTerms: ["open source", "open-source", "pull request", "contributor", "upstream"], companyTerms: ["open source"] },
+  { id: "workflows", label: "Workflows & distributed systems", phrase: "workflow orchestration and distributed systems", weight: 8, userTerms: ["step functions", "sqs", "state machine", "workflow", "distributed"], companyTerms: ["workflows", "distributed systems"] },
+  { id: "networking", label: "Networking", phrase: "networking", weight: 8, userTerms: ["networking", "vpn", "vpc", "wireguard"], companyTerms: ["networking", "wireguard", "api gateway", "service mesh"] },
+  { id: "fullstack", label: "Full-stack", phrase: "full-stack products", weight: 8, userTerms: ["react", "next.js", "node.js", "full stack", "full-stack", "typescript", "javascript", "frontend"], companyTerms: ["full stack", "next.js", "frontend"] },
+  { id: "ai", label: "AI / ML", phrase: "AI and ML", weight: 8, userTerms: ["llm", "machine learning", "deep learning", "pytorch", "ai ", "nlp"], companyTerms: ["ai", "llm", "mlops", "gpu", "conversational ai"] },
+  { id: "api", label: "APIs & integrations", phrase: "APIs and integrations", weight: 6, userTerms: ["rest api", "apis", "webhook", "webhooks", "graphql"], companyTerms: ["api", "integrations", "webhooks", "graphql", "api gateway"] },
+  { id: "data", label: "Databases", phrase: "databases", weight: 6, userTerms: ["postgres", "postgresql", "dynamodb", "sql", "database", "mongodb"], companyTerms: ["postgres", "data", "database"] },
+  { id: "devtools", label: "Developer tools", phrase: "developer tools", weight: 6, userTerms: ["developer tools", "devtools", "sdk", "cli"], companyTerms: ["devtools", "developer tools"] },
+  { id: "edu", label: "Education", phrase: "education", weight: 8, userTerms: ["teaching", "tutor", "tutoring", "edtech"], companyTerms: ["edtech"] },
+  { id: "consumer", label: "Consumer products", phrase: "consumer products", weight: 6, userTerms: ["consumer", "growth", "b2c"], companyTerms: ["consumer", "d2c"] },
+  { id: "space", label: "Space & deep tech", phrase: "space tech", weight: 10, userTerms: ["aerospace", "satellite", "rocket", "space"], companyTerms: ["space", "satellites", "deep tech"] },
 ];
 
 const STATE_OF: Record<string, string> = {
@@ -111,7 +113,8 @@ function conceptReasons(user: UserFacts, cvText: string, s: Startup): MatchReaso
       out.push({
         kind: "skill",
         label: c.label,
-        detail: `${s.name} works on ${c.label}, and you have hands-on experience with it`,
+        detail: `${s.name} works on ${c.phrase ?? c.label}, and you have hands-on experience with it`,
+        phrase: c.phrase ?? c.label,
         weight: c.weight,
         conceptId: c.id,
         evidence: evidenceFor(cvText, c.userTerms),
@@ -175,7 +178,7 @@ export function scoreFounder(user: UserFacts, cvText: string, founder: Founder, 
     (i) => i.length > 2 && (containsPhrase(s.sector.toLowerCase(), i.toLowerCase()) || s.tags.some((t) => sameish(t, i))),
   );
   if (sectorHit) {
-    reasons.push({ kind: "sector", label: s.sector, detail: `You're interested in ${sectorHit.toLowerCase()}, and ${s.name} is a ${s.sector.toLowerCase()} company`, weight: WEIGHTS.sectorInterest });
+    reasons.push({ kind: "sector", label: s.sector, detail: `You're interested in ${lowerish(sectorHit)}, and ${s.name} is ${article(s.sector)} ${lowerish(s.sector)} company`, weight: WEIGHTS.sectorInterest });
   }
 
   // 6. Skills vs. product
@@ -228,4 +231,17 @@ function sameish(a: string, b: string) {
 
 export function titleCase(s: string) {
   return s.replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+/** "an observability company", "a fintech company" */
+export function article(word: string) {
+  return /^[aeiou]/i.test(word) && !/^(uni|use|eu)/i.test(word) ? "an" : "a";
+}
+
+/** Lower-case a sector name but keep acronyms like AI, SaaS, D2C. */
+export function lowerish(s: string) {
+  return s
+    .split(" ")
+    .map((w) => (/[A-Z].*[A-Z]|\d/.test(w) ? w : w.toLowerCase()))
+    .join(" ");
 }

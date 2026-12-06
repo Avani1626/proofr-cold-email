@@ -8,6 +8,7 @@
  * 3. truthCheck(): flags any names/numbers in an AI draft that are not in the
  *    facts we gave it, so the user can fix them before sending.
  */
+import { lowerish } from "./match";
 import type { MatchReason, RankedPerson, UserFacts } from "./types";
 
 const firstName = (n: string) => n.trim().split(/\s+/)[0] ?? "";
@@ -42,9 +43,9 @@ export function hookSentence(r: MatchReason, p: RankedPerson, user: UserFacts): 
     case "hometown":
       return `${r.label} is my hometown too.`;
     case "sector":
-      return `I've been following ${s.name} closely; ${s.sector.toLowerCase()} is the space I most want to work in.`;
+      return `I've been following ${s.name} closely; ${lowerish(s.sector)} is the space I most want to work in.`;
     case "skill":
-      return `${s.name} works on ${r.label}, which is close to my day-to-day work.`;
+      return `${s.name} works on ${r.phrase ?? r.label}, which is close to my day-to-day work.`;
     default:
       return `${s.name} is ${s.workMode === "remote-first" ? "remote-first" : "building something I care about"}, which is a big part of why I'm reaching out.`;
   }
@@ -57,12 +58,13 @@ export function draftFromTemplate(p: RankedPerson, user: UserFacts): { subject: 
   const role = user.headline ? user.headline.replace(/\s*·\s*/g, ", ").replace(/\b([A-Z]{3,})\b/g, (w) => w[0] + w.slice(1).toLowerCase()) : "";
   const current = user.companies[0];
 
-  const intro = `I'm ${you}${role ? `, a ${role.split(",")[0].toLowerCase()}` : ""}${current ? ` at ${current}` : ""}${user.city ? `, based in ${user.city}` : ""}.`;
+  const sayCity = user.city && top?.kind !== "city"; // don't mention the city twice
+  const intro = `I'm ${you}${role ? `, a ${role.split(",")[0].toLowerCase()}` : ""}${current ? ` at ${current}` : ""}${sayCity ? `, based in ${user.city}` : ""}.`;
   const hook = top ? hookSentence(top, p, user) : `I've been following what ${p.startup.name} is building.`;
   const proofLine = cleanEvidence(proof);
   const second = p.reasons.find((r) => r !== top && r.kind !== "founderPath");
   const bridge = second && top?.kind !== "skill" && second.kind === "skill"
-    ? ` Your work on ${second.label} is also close to what I do day to day.`
+    ? ` Your work on ${second.phrase ?? second.label} is also close to what I do day to day.`
     : "";
 
   const subjectBits = [top?.label, user.headline ? user.headline.split(/[·|,]/)[0].trim() : "", `interested in ${p.startup.name}`].filter(Boolean);
