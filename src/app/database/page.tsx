@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Badge, Card, PageHeader, cx } from "@/components/ui";
+import { Badge, PageHeader, cx } from "@/components/ui";
 import checks from "@/data/fact-checks.json";
 import emailChecks from "@/data/email-checks.json";
 import { STARTUPS } from "@/data/startups";
@@ -21,101 +21,105 @@ export default function DatabasePage() {
   return (
     <div>
       <PageHeader
-        title="Startup database & email method"
-        subtitle="The pool of companies and founders the tool recommends from. Hand-curated from public sources, fact-checked where possible."
+        title="The startup database"
+        subtitle="The companies and founders the tool recommends from. Picked by hand from public sources, and fact-checked where a public record exists."
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="Startups" value={STARTUPS.length} note={`${india} India · ${STARTUPS.length - india} global`} />
+      <dl className="mb-10 grid grid-cols-2 border-y border-line md:grid-cols-4">
+        <Stat label="Startups" value={STARTUPS.length} note={`${india} in India, ${STARTUPS.length - india} global`} />
         <Stat label="Founders" value={founders} />
-        <Stat label="Facts verified on Wikipedia" value={`${SUMMARY.verified}/${SUMMARY.facts}`} note="others: public sources" />
-        <Stat label="Domains with working mail (MX)" value={`${DOMAINS.size}/${STARTUPS.length}`} note={Object.entries(PROVIDERS).map(([k, v]) => `${v} ${k}`).join(" · ")} />
-      </div>
+        <Stat label="Facts checked on Wikipedia" value={`${SUMMARY.verified}/${SUMMARY.facts}`} note="The rest come from company sites and press." />
+        <Stat label="Domains that accept mail" value={`${DOMAINS.size}/${STARTUPS.length}`} note={Object.entries(PROVIDERS).map(([k, v]) => `${v} ${k}`).join(", ")} />
+      </dl>
 
-      <Card className="mb-6 p-5 text-sm leading-relaxed">
-        <h2 className="mb-2 font-medium">How founder emails are found and checked</h2>
-        <ol className="list-decimal space-y-1.5 pl-5 text-muted">
-          <li>
-            <span className="text-ink">Domain</span>: from the company's own website (stored for every startup).
-          </li>
-          <li>
-            <span className="text-ink">Mail server check (done, free)</span>: a DNS lookup of the domain's MX record via Google's public DNS-over-HTTPS. No MX means no email at all.
-            It also tells us the provider, which decides how reliable the next step is.
-          </li>
-          <li>
-            <span className="text-ink">Pattern guesses</span>: first@, first.last@, firstlast@, flast@… ranked by how common they are for founders (first@ is most common at small startups).
-          </li>
-          <li>
-            <span className="text-ink">Mailbox check (SMTP, needs port 25)</span>: connect to the mail server, ask whether each guessed address exists (RCPT TO), and send nothing. We also ask about a random
-            address: if that's "accepted" too, the server is a catch-all and can't confirm anything. Implemented in <code>scripts/find-emails.ts --smtp</code>; it must run from a small VPS because home and cloud networks block port 25.
-          </li>
-          <li>
-            <span className="text-ink">Public-source confirmation</span> for catch-all and gateway domains: the founder's address published on the company site, a talk, a GitHub profile or a press release.
-          </li>
-        </ol>
-        <p className="mt-3 text-muted">
-          <span className="font-medium text-ink">Cost per 1,000 founders:</span> about $0 for DNS + patterns; ~$5 a month for a VPS running SMTP checks (thousands per day,
-          rate-limited). Commercial finders/verifiers (Hunter, NeverBounce, ZeroBounce…) typically cost tens of dollars per 1,000 lookups: see the methodology doc for the comparison.
-        </p>
-      </Card>
+      <section className="mb-10 grid gap-8 md:grid-cols-[220px_1fr]">
+        <h2 className="text-xl font-semibold leading-snug">How founder emails are found and checked</h2>
+        <div className="max-w-2xl text-[15px] leading-relaxed">
+          <ol className="space-y-3">
+            {[
+              ["Domain", "Taken from the company's own website, stored for every startup."],
+              ["Mail server check", "A DNS lookup of the domain's MX record through Google's public DNS-over-HTTPS. No MX record means the domain takes no email. It also tells us the mail provider, which decides how far the next steps can be trusted. Free, and already done for every startup."],
+              ["Pattern guesses", "first@, first.last@, firstlast@, flast@ and so on, ordered by how often founders at small companies use them. first@ is the most common."],
+              ["Mailbox check", "Connect to the mail server and ask whether each guessed address exists (RCPT TO), without sending anything. We also ask about a made-up address: if that is accepted too, the server accepts everything and can confirm nothing. Written in scripts/find-emails.ts --smtp. It needs port 25, which home and cloud networks block, so it has to run from a small VPS."],
+              ["Public confirmation", "For servers that accept everything: the founder's address as published on the company site, a talk, a GitHub profile or a press release."],
+            ].map(([t, d], i) => (
+              <li key={t} className="grid grid-cols-[28px_1fr]">
+                <span className="font-mono text-xs leading-6 text-faint">0{i + 1}</span>
+                <span>
+                  <span className="font-medium">{t}.</span> <span className="text-muted">{d}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-5 border-l-2 border-ink pl-3 text-sm text-muted">
+            <span className="font-medium text-ink">Cost per 1,000 founders:</span> about $0 for DNS and patterns, plus about $5 a month for a VPS that runs the mailbox
+            checks slowly. Paid finders and verifiers (Hunter, NeverBounce, ZeroBounce) cost from a few dollars to tens of dollars per 1,000. The methodology doc compares them.
+          </p>
+        </div>
+      </section>
 
-      <div className="mb-3 flex flex-wrap items-center gap-3">
-        <div className="flex rounded-lg border border-line bg-white p-0.5 text-sm">
+      <div className="mb-3 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+        <div className="flex items-center gap-4">
           {(["all", "India", "Global"] as const).map((r) => (
-            <button key={r} onClick={() => setRegion(r)} className={cx("rounded-md px-3 py-1.5", region === r ? "bg-brand-soft font-medium text-brand" : "text-muted")}>
+            <button key={r} onClick={() => setRegion(r)} className={cx("pb-0.5", region === r ? "border-b border-ink text-ink" : "text-muted hover:text-ink")}>
               {r === "all" ? "All" : r}
             </button>
           ))}
         </div>
-        <select value={sector} onChange={(e) => setSector(e.target.value)} className="h-9 rounded-lg border border-line bg-white px-2 text-sm">
+        <select
+          value={sector}
+          onChange={(e) => setSector(e.target.value)}
+          aria-label="Sector"
+          className="h-9 rounded-md border border-line bg-paper px-2 text-sm"
+        >
           <option value="all">All sectors</option>
           {sectors.map((s) => (
             <option key={s}>{s}</option>
           ))}
         </select>
-        <span className="text-sm text-muted">{list.length} startups</span>
+        <span className="font-mono text-xs text-muted tnum">{list.length} startups</span>
       </div>
 
-      <Card className="overflow-x-auto">
+      <div className="overflow-x-auto border-t border-ink">
         <table className="w-full text-sm">
-          <thead className="border-b border-line bg-canvas text-left text-xs uppercase tracking-wide text-muted">
+          <thead className="label border-b border-line text-left">
             <tr>
-              <th className="px-4 py-3">Startup</th>
-              <th className="px-4 py-3">Sector</th>
-              <th className="hidden px-4 py-3 md:table-cell">City · stage</th>
-              <th className="px-4 py-3">Founders</th>
-              <th className="hidden px-4 py-3 lg:table-cell">Why it's on the list</th>
-              <th className="px-4 py-3">Mail</th>
+              <th className="py-2.5 pr-4 font-normal">Startup</th>
+              <th className="py-2.5 pr-4 font-normal">Sector</th>
+              <th className="hidden py-2.5 pr-4 font-normal md:table-cell">City, stage</th>
+              <th className="py-2.5 pr-4 font-normal">Founders</th>
+              <th className="hidden py-2.5 pr-4 font-normal lg:table-cell">Why it's on the list</th>
+              <th className="py-2.5 font-normal">Mail</th>
             </tr>
           </thead>
           <tbody>
             {list.map((s) => {
               const d = DOMAINS.get(s.domain);
               return (
-                <tr key={s.id} className="border-b border-line align-top last:border-0">
-                  <td className="px-4 py-3">
-                    <a href={s.website} target="_blank" rel="noreferrer" className="font-medium hover:underline">
+                <tr key={s.id} className="border-b border-line align-top">
+                  <td className="py-3 pr-4">
+                    <a href={s.website} target="_blank" rel="noreferrer" className="font-medium underline-offset-4 hover:underline">
                       {s.name}
                     </a>
-                    <div className="mt-1 flex gap-1">
-                      <Badge tone={s.region === "Global" ? "warn" : "neutral"}>{s.region ?? "India"}</Badge>
-                      {s.workMode === "remote-first" && <Badge tone="good">remote-first</Badge>}
+                    <div className="mt-0.5 font-mono text-[11px] text-muted">
+                      {s.region ?? "India"}
+                      {s.workMode === "remote-first" && <span className="text-good"> · remote-first</span>}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-muted">{s.sector}</td>
-                  <td className="hidden px-4 py-3 text-muted md:table-cell">
+                  <td className="py-3 pr-4 text-muted">{s.sector}</td>
+                  <td className="hidden py-3 pr-4 text-muted md:table-cell">
                     {s.city}
-                    <div className="text-xs">{s.stage}</div>
+                    <div className="text-[13px] text-faint">{s.stage}</div>
                   </td>
-                  <td className="px-4 py-3">{s.founders.map((f) => f.name).join(", ")}</td>
-                  <td className="hidden max-w-xs px-4 py-3 text-xs text-muted lg:table-cell">{s.whyHere}</td>
-                  <td className="px-4 py-3">
+                  <td className="py-3 pr-4">{s.founders.map((f) => f.name).join(", ")}</td>
+                  <td className="hidden max-w-xs py-3 pr-4 text-[13px] leading-snug text-muted lg:table-cell">{s.whyHere}</td>
+                  <td className="py-3">
                     {d ? (
                       <span title={PROVIDER_NOTES[d.provider]}>
                         <Badge tone={d.provider === "Google Workspace" || d.provider === "Zoho" ? "good" : "warn"}>{d.provider}</Badge>
                       </span>
                     ) : (
-                      <Badge>unchecked</Badge>
+                      <Badge>not checked</Badge>
                     )}
                   </td>
                 </tr>
@@ -123,17 +127,17 @@ export default function DatabasePage() {
             })}
           </tbody>
         </table>
-      </Card>
+      </div>
     </div>
   );
 }
 
 function Stat({ label, value, note }: { label: string; value: string | number; note?: string }) {
   return (
-    <Card className="p-4">
-      <div className="text-xs text-muted">{label}</div>
-      <div className="mt-1 text-2xl font-semibold">{value}</div>
-      {note && <div className="mt-1 text-xs text-muted">{note}</div>}
-    </Card>
+    <div className="border-r border-line px-4 py-4 first:pl-0 last:border-r-0">
+      <dt className="label">{label}</dt>
+      <dd className="serif mt-1 text-3xl tnum">{value}</dd>
+      {note && <dd className="mt-1 text-xs text-muted">{note}</dd>}
+    </div>
   );
 }

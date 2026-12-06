@@ -1,17 +1,33 @@
 @import "tailwindcss";
 
+/*
+ * Visual language: a quiet working tool on warm paper.
+ * Serif headings, Plex Sans text, Plex Mono for numbers. Ink, one green accent,
+ * hairline rules, square-ish corners, no shadows or gradients.
+ */
 @theme {
-  --color-ink: #14161a;
-  --color-muted: #5f6672;
-  --color-line: #e6e8ec;
-  --color-canvas: #f7f8fa;
-  --color-brand: #3b5bdb;
-  --color-brand-soft: #edf1ff;
-  --color-good: #1f8a4c;
-  --color-good-soft: #e8f6ee;
-  --color-warn: #b25e09;
-  --color-warn-soft: #fff4e5;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-ink: #1c1b18;
+  --color-muted: #6b675e;
+  --color-faint: #9a958a;
+  --color-line: #e3ded3;
+  --color-canvas: #f6f3ec; /* page paper */
+  --color-paper: #fffdf8; /* raised surfaces */
+  --color-brand: #1f4d3a; /* deep green accent */
+  --color-brand-soft: #e7efe9;
+  --color-good: #2f6b3f;
+  --color-good-soft: #e9f1e6;
+  --color-warn: #9a4a12;
+  --color-warn-soft: #fbefe2;
+  --color-mark: #f3e7b8; /* highlighter */
+
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
 }
 
 html,
@@ -19,25 +35,51 @@ body {
   background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: 15px;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+.serif {
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
 }
 
 ::selection {
-  background: var(--color-brand-soft);
+  background: var(--color-mark);
 }
 
 textarea,
 input,
 select {
   outline: none;
+  background: var(--color-paper);
+}
+
+textarea:focus,
+input:focus,
+select:focus {
+  border-color: var(--color-ink);
 }
 
 .focus-ring:focus-visible,
-textarea:focus-visible,
-input:focus-visible,
-select:focus-visible,
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--color-brand);
+  outline: 2px solid var(--color-ink);
   outline-offset: 2px;
+}
+
+/* small caps labels used for section headings */
+.label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
 }

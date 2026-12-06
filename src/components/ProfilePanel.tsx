@@ -33,41 +33,41 @@ export function ProfilePanel({
     .map((c) => ({ pattern: c.pattern, label: `${c.pattern}@${s.domain}` }));
 
   return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-ink/20" onClick={onClose}>
+    <div className="fixed inset-0 z-40 flex justify-end bg-ink/25" onClick={onClose}>
       <aside
         role="dialog"
         aria-label={`${f.name} profile`}
-        className="h-full w-full max-w-md overflow-y-auto bg-white shadow-xl"
+        className="h-full w-full max-w-md overflow-y-auto border-l border-ink bg-paper"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 flex items-start gap-3 border-b border-line bg-white p-5">
+        <div className="sticky top-0 flex items-start gap-3 border-b border-line bg-paper p-6">
           <Avatar name={f.name} size={44} />
           <div className="min-w-0 flex-1">
-            <h2 className="text-lg font-semibold">{f.name}</h2>
+            <h2 className="text-2xl font-semibold">{f.name}</h2>
             <p className="text-sm text-muted">
               {f.role} at {s.name}
             </p>
             <p className="text-xs text-muted">{f.location}</p>
           </div>
-          <button onClick={onClose} aria-label="Close" className="rounded-md p-1 text-muted hover:bg-canvas">
+          <button onClick={onClose} aria-label="Close" className="p-1 text-muted hover:text-ink">
             <X size={18} />
           </button>
         </div>
 
-        <div className="flex flex-col gap-6 p-5">
+        <div className="flex flex-col gap-8 p-6">
           {/* What you share */}
           <section>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">What you have in common</h3>
+            <h3 className="label mb-3">What you have in common</h3>
             {reasons.length ? (
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-col gap-4">
                 {reasons.map((r) => (
-                  <li key={r.label} className="rounded-lg bg-brand-soft/60 px-3 py-2 text-sm">
+                  <li key={r.label} className="border-l-2 border-ink/70 pl-3 text-sm">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium text-brand">{r.label}</span>
-                      <span className="text-xs text-muted">+{r.weight}</span>
+                      <span className="font-medium">{r.label}</span>
+                      <span className="font-mono text-xs text-muted">+{r.weight}</span>
                     </div>
-                    <p className="text-muted">{r.detail}.</p>
-                    {r.evidence && <p className="mt-1 border-l-2 border-brand/30 pl-2 text-xs italic text-muted">From your CV: “{r.evidence}”</p>}
+                    <p className="mt-0.5 text-muted">{r.detail}.</p>
+                    {r.evidence && <p className="mt-1.5 bg-mark/50 px-1.5 py-1 text-[13px] text-ink">“{r.evidence}” <span className="text-muted">(your CV)</span></p>}
                   </li>
                 ))}
               </ul>
@@ -78,8 +78,8 @@ export function ProfilePanel({
 
           {/* Company */}
           <section>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Company</h3>
-            <div className="rounded-lg border border-line p-3">
+            <h3 className="label mb-3">Company</h3>
+            <div>
               <div className="flex items-center justify-between gap-2">
                 <a href={s.website} target="_blank" rel="noreferrer" className="flex items-center gap-1 font-medium hover:underline">
                   {s.name} <ExternalLink size={12} />
@@ -103,7 +103,7 @@ export function ProfilePanel({
 
           {/* Background */}
           <section>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Experience</h3>
+            <h3 className="label mb-3">Experience</h3>
             <ul className="flex flex-col gap-2 text-sm">
               <li className="flex gap-2">
                 <Building2 size={16} className="mt-0.5 shrink-0 text-muted" />
@@ -120,7 +120,7 @@ export function ProfilePanel({
                 </li>
               ))}
             </ul>
-            <h3 className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wide text-muted">Education</h3>
+            <h3 className="label mb-3 mt-6">Education</h3>
             {f.education.length ? (
               <ul className="flex flex-col gap-2 text-sm">
                 {f.education.map((e) => (
@@ -134,8 +134,8 @@ export function ProfilePanel({
 
           {/* Email */}
           <section>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Email</h3>
-            <div className="rounded-lg border border-line p-3 text-sm">
+            <h3 className="label mb-3">Email</h3>
+            <div className="text-sm">
               <p className="mb-2 text-xs text-muted">Likely address formats at {s.domain}, most likely first:</p>
               <ul className="flex flex-col gap-1">
                 {formats.map((g, i) => (

@@ -1,7 +1,7 @@
 "use client";
-import { AlertTriangle, Check, Cpu, Loader2, Mail, RotateCcw, Send, ShieldCheck, Wand2 } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Loader2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Avatar, Badge, Button, Card, Empty, LinkButton, PageHeader, cx } from "@/components/ui";
+import { Button, Empty, LinkButton, PageHeader, cx } from "@/components/ui";
 import { buildLlmPrompt, draftFromTemplate, truthCheck } from "@/lib/email";
 import { STARTUPS } from "@/data/startups";
 import { testRecipientProblem } from "@/lib/emailFinder";
@@ -31,7 +31,7 @@ export default function EmailsPage() {
 
   if (!people.length)
     return (
-      <Empty title="No one selected yet">
+      <Empty title="No one selected yet.">
         <p className="text-sm text-muted">Pick founders on the People page, then come back to review their emails.</p>
         <LinkButton href="/people">Go to People</LinkButton>
       </Empty>
@@ -39,9 +39,9 @@ export default function EmailsPage() {
 
   return (
     <div>
-      <PageHeader title="Review and send" subtitle="Every draft is built only from facts on your CV and the founder's profile. Edit anything, then send a test to yourself." />
-      <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
-        <Card className="h-fit overflow-hidden">
+      <PageHeader step="Step 03" title="Emails" subtitle="Each draft uses only facts from your CV and the founder's profile. Read it, change what you like, then send a test to yourself." />
+      <div className="grid gap-6 lg:grid-cols-[190px_1fr]">
+        <nav className="h-fit border-t border-ink">
           <ul>
             {people.map((p) => {
               const st = outreach[p.founder.id]?.status ?? "not_contacted";
@@ -50,22 +50,21 @@ export default function EmailsPage() {
                   <button
                     onClick={() => setActiveId(p.founder.id)}
                     className={cx(
-                      "flex w-full items-center gap-3 border-b border-line px-3 py-3 text-left last:border-0",
-                      active?.founder.id === p.founder.id ? "bg-brand-soft/60" : "hover:bg-canvas",
+                      "flex w-full items-baseline gap-3 border-b border-line py-2.5 pl-2 pr-1 text-left",
+                      active?.founder.id === p.founder.id ? "-ml-px border-l-2 border-l-ink bg-paper" : "hover:bg-paper",
                     )}
                   >
-                    <Avatar name={p.founder.name} size={30} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">{p.founder.name}</span>
-                      <span className="block truncate text-xs text-muted">{p.startup.name}</span>
+                      <span className="block truncate text-[13px] text-muted">{p.startup.name}</span>
                     </span>
-                    {st === "sent" || st === "replied" || st === "call_booked" ? <Check size={14} className="text-good" /> : null}
+                    {st === "sent" || st === "replied" || st === "call_booked" ? <span className="font-mono text-[11px] text-good">sent</span> : null}
                   </button>
                 </li>
               );
             })}
           </ul>
-        </Card>
+        </nav>
 
         {active && (
           <Editor
@@ -186,90 +185,93 @@ function Editor({
     } else setSendMsg(j.error ?? "Send failed.");
   }
 
-  return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_300px]">
-      <Card className="p-5">
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <Avatar name={person.founder.name} />
-          <div className="min-w-0 flex-1">
-            <div className="font-medium">{person.founder.name}</div>
-            <div className="text-sm text-muted">
-              {person.founder.role} at {person.startup.name}
-            </div>
-          </div>
-          <Badge tone={draft?.source === "llm" ? "brand" : "neutral"}>{draft?.source === "llm" ? "AI-polished" : "Template"}</Badge>
-          <Badge>{statusLabel}</Badge>
-        </div>
+  const words = body.split(/\s+/).filter(Boolean).length;
+  const isPersonal = (k: string) => ["school", "company", "city", "hometown"].includes(k);
 
-        <label className="mb-1 block text-xs font-medium text-muted">Subject</label>
-        <input
-          value={subject}
-          onChange={(e) => setSubject(e.target.value)}
-          onBlur={() => save()}
-          className="mb-3 h-10 w-full rounded-lg border border-line px-3 text-sm"
-        />
-        <label className="mb-1 block text-xs font-medium text-muted">Email</label>
-        <textarea
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          onBlur={() => save()}
-          rows={14}
-          className="w-full rounded-lg border border-line px-3 py-2 text-sm leading-relaxed"
-        />
-        <div className="mt-1 flex justify-between text-xs text-muted">
-          <span>{body.split(/\s+/).filter(Boolean).length} words (aim for under 120)</span>
-          <button onClick={onRemove} className="hover:text-warn">
-            Remove from list
-          </button>
+  return (
+    <div className="grid gap-6 xl:grid-cols-[1fr_250px]">
+      <div>
+        {/* The letter */}
+        <div className="border border-line bg-paper">
+          <div className="space-y-2 border-b border-line px-6 py-4 font-mono text-[13px]">
+            <div className="flex gap-3">
+              <span className="w-16 shrink-0 text-faint">To</span>
+              <span>
+                {person.founder.name} <span className="text-muted">· {person.founder.role}, {person.startup.name}</span>
+              </span>
+            </div>
+            <label className="flex items-center gap-3">
+              <span className="w-16 shrink-0 text-faint">Subject</span>
+              <input
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                onBlur={() => save()}
+                aria-label="Subject"
+                className="h-8 min-w-0 flex-1 border-b border-transparent bg-transparent font-sans text-sm font-medium hover:border-line focus:border-ink focus:outline-none"
+              />
+            </label>
+          </div>
+          <textarea
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            onBlur={() => save()}
+            rows={15}
+            aria-label="Email body"
+            className="block w-full resize-y bg-transparent px-6 py-5 font-serif text-[15.5px] leading-[1.65] focus:outline-none"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-6 py-2.5 font-mono text-xs text-muted">
+            <span>
+              <span className={cx("tnum", words > 120 && "text-warn")}>{words}</span> words · aim for under 120
+            </span>
+            <span>
+              {draft?.source === "llm" ? "Rewritten by the in-browser model" : "Built from your CV"} · {statusLabel}
+            </span>
+          </div>
         </div>
 
         {flags.length > 0 && (
-          <div className="mt-3 flex gap-2 rounded-lg bg-warn-soft p-3 text-sm text-warn">
+          <div className="mt-3 flex gap-2 border-l-2 border-warn py-1 pl-3 text-sm text-warn">
             <AlertTriangle size={16} className="mt-0.5 shrink-0" />
             <div>
-              <span className="font-medium">Truth check:</span> the AI used {flags.map((f) => `“${f}”`).join(", ")}, which isn't in your CV or this founder's profile.
-              Check or remove before sending.
+              <span className="font-medium">Check this:</span> the model wrote {flags.map((f) => `“${f}”`).join(", ")}, which isn't in your CV or this founder's profile.
+              Fix or remove it before sending.
             </div>
           </div>
         )}
         {draft?.source === "llm" && flags.length === 0 && (
-          <p className="mt-3 flex items-center gap-1.5 text-xs text-good">
-            <ShieldCheck size={14} /> Truth check passed: every name and number is from your facts.
-          </p>
+          <p className="mt-3 border-l-2 border-good pl-3 text-[13px] text-good">Every name and number in this draft comes from your facts.</p>
         )}
 
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
           <Button variant="secondary" size="sm" onClick={rewrite} disabled={ai.state === "loading" || ai.state === "writing"}>
-            {ai.state === "loading" || ai.state === "writing" ? <Loader2 size={14} className="animate-spin" /> : <Wand2 size={14} />}
-            Rewrite with AI
+            {(ai.state === "loading" || ai.state === "writing") && <Loader2 size={14} className="animate-spin" />}
+            Polish the wording
           </Button>
-          <Button variant="ghost" size="sm" onClick={resetTemplate}>
-            <RotateCcw size={14} /> Reset to template
-          </Button>
+          <button onClick={resetTemplate} className="text-muted underline underline-offset-4 hover:text-ink">
+            Back to the original draft
+          </button>
+          <button onClick={onRemove} className="text-muted underline underline-offset-4 hover:text-warn">
+            Remove from list
+          </button>
         </div>
-        {ai.msg && (
-          <p className={cx("mt-2 text-xs", ai.state === "error" ? "text-warn" : "text-muted")}>
-            {ai.state !== "error" && <Cpu size={12} className="mr-1 inline" />}
-            {ai.msg}
-          </p>
-        )}
-        <p className="mt-1 text-xs text-muted">AI: {MODEL_LABEL}. First use downloads ~1 GB once; nothing is sent to a server.</p>
+        {ai.msg && <p className={cx("mt-2 text-[13px]", ai.state === "error" ? "text-warn" : "text-muted")}>{ai.msg}</p>}
+        <p className="mt-1 text-xs text-faint">
+          Uses {MODEL_LABEL}. The first run downloads about 1 GB, once. Nothing is sent to a server.
+        </p>
 
         {/* Send */}
-        <div className="mt-6 rounded-lg border border-line bg-canvas p-4">
-          <div className="mb-2 flex items-center gap-2 text-sm font-medium">
-            <Send size={14} /> Send (test mode)
-          </div>
-          <p className="mb-3 text-xs text-muted">
-            During the assignment nothing goes to real founders. The email goes to your own address, with the founder's name in the subject.
+        <section className="mt-8 border-t-2 border-ink pt-4">
+          <h3 className="label mb-1">Send a test to yourself</h3>
+          <p className="mb-3 max-w-xl text-[13px] text-muted">
+            Nothing goes to real founders during the assignment. The email goes to your own address, with the founder's name in the subject line.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <input
               value={testEmail}
               onChange={(e) => setTestEmail(e.target.value)}
-              placeholder="your own email (test mode)"
+              placeholder="your own email"
               aria-label="Your own email for test sends"
-              className="h-9 min-w-56 flex-1 rounded-md border border-line bg-white px-2.5 text-sm"
+              className="h-10 min-w-56 flex-1 rounded-md border border-line bg-paper px-3 text-sm placeholder:text-faint"
             />
             <a
               href={canSend ? gmailUrl : undefined}
@@ -277,36 +279,36 @@ function Editor({
               rel="noreferrer"
               onClick={() => canSend && onSent()}
               className={cx(
-                "inline-flex h-9 items-center gap-2 rounded-lg bg-brand px-3 text-sm font-medium text-white",
-                !canSend && "pointer-events-none opacity-50",
+                "inline-flex h-10 items-center gap-2 rounded-md bg-ink px-4 text-sm font-medium text-paper transition-colors hover:bg-brand",
+                !canSend && "pointer-events-none opacity-40",
               )}
             >
-              <Mail size={14} /> Open in Gmail
+              Open in Gmail <ArrowUpRight size={14} />
             </a>
             {smtpReady && (
-              <Button size="sm" variant="secondary" onClick={sendViaServer} disabled={!canSend}>
-                Send via server
+              <Button variant="secondary" onClick={sendViaServer} disabled={!canSend}>
+                Send from server
               </Button>
             )}
           </div>
-          {testEmail && recipientProblem && <p className="mt-2 text-xs text-warn">{recipientProblem}</p>}
-          {sendMsg && <p className="mt-2 text-xs text-muted">{sendMsg}</p>}
-        </div>
-      </Card>
+          {testEmail && recipientProblem && <p className="mt-2 text-[13px] text-warn">{recipientProblem}</p>}
+          {sendMsg && <p className="mt-2 text-[13px] text-muted">{sendMsg}</p>}
+        </section>
+      </div>
 
       {/* Why this email */}
-      <Card className="h-fit p-5">
-        <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">Why this email</h3>
-        <ul className="flex flex-col gap-2">
+      <aside className="h-fit">
+        <h3 className="label mb-3 border-b border-line pb-2">Why this person</h3>
+        <ol className="space-y-4">
           {person.reasons.slice(0, 5).map((r) => (
-            <li key={r.label} className="text-sm">
-              <Badge tone={["school", "company", "city", "hometown"].includes(r.kind) ? "good" : "brand"}>{r.label}</Badge>
-              <p className="mt-1 text-xs text-muted">{r.detail}.</p>
-              {r.evidence && <p className="mt-1 border-l-2 border-line pl-2 text-xs italic text-muted">“{r.evidence}”</p>}
+            <li key={r.label} className={cx("border-l-2 pl-3", isPersonal(r.kind) ? "border-good" : "border-ink")}>
+              <p className="text-sm font-medium">{r.label}</p>
+              <p className="mt-0.5 text-[13px] text-muted">{r.detail}.</p>
+              {r.evidence && <p className="mt-1.5 font-serif text-[13px] italic leading-snug">“{r.evidence}”</p>}
             </li>
           ))}
-        </ul>
-      </Card>
+        </ol>
+      </aside>
     </div>
   );
 }

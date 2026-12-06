@@ -1,12 +1,14 @@
 "use client";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ProfilePanel } from "@/components/ProfilePanel";
-import { Avatar, Badge, Button, Card, Empty, LinkButton, PageHeader, cx } from "@/components/ui";
+import { Badge, Button, Empty, LinkButton, PageHeader, ScoreBar, cx } from "@/components/ui";
 import { STATUS_LABEL, useApp, type RegionFilter } from "@/lib/store";
 import type { RankedPerson } from "@/lib/types";
 import { useRanked } from "@/lib/useRanked";
+
+const PERSONAL = ["school", "company", "city", "hometown"];
 
 export default function PeoplePage() {
   const router = useRouter();
@@ -28,21 +30,23 @@ export default function PeoplePage() {
 
   if (!cvText)
     return (
-      <Empty title="Add your background first">
-        <p className="text-sm text-muted">We rank founders by what they have in common with you, so we need your CV.</p>
+      <Empty title="Add your background first.">
+        <p className="text-sm text-muted">Founders are ranked by what they have in common with you, so we need your CV.</p>
         <LinkButton href="/background">Upload your CV</LinkButton>
       </Empty>
     );
 
+  const max = ranked[0]?.score ?? 1;
   const topIds = rows.slice(0, 10).map((p) => p.founder.id);
 
   return (
     <div>
       <PageHeader
+        step="Step 02"
         title="People"
         subtitle={
           <>
-            <span className="font-medium text-ink">{rows.length}</span> founders ranked for you, best match first.
+            <span className="font-mono text-ink tnum">{rows.length}</span> founders, ranked by what you share with them. Click a row to see why.
           </>
         }
         actions={
@@ -57,101 +61,99 @@ export default function PeoplePage() {
         }
       />
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="relative min-w-56 flex-1">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search name, company, sector, skill…"
-            className="h-10 w-full rounded-lg border border-line bg-white pl-9 pr-3 text-sm"
-          />
-        </div>
-        <div className="flex rounded-lg border border-line bg-white p-0.5 text-sm">
+      <div className="mb-3 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Filter by name, company, sector or skill"
+          aria-label="Filter people"
+          className="h-9 w-full max-w-sm rounded-md border border-line px-3 text-sm placeholder:text-faint"
+        />
+        <div className="flex items-center gap-4">
           {(["all", "India", "Global"] as RegionFilter[]).map((r) => (
             <button
               key={r}
               onClick={() => setRegion(r)}
-              className={cx("rounded-md px-3 py-1.5", region === r ? "bg-brand-soft font-medium text-brand" : "text-muted hover:text-ink")}
+              className={cx("pb-0.5", region === r ? "border-b border-ink text-ink" : "text-muted hover:text-ink")}
             >
-              {r === "all" ? "All" : r === "Global" ? "Global (remote)" : "India"}
+              {r === "all" ? "All" : r === "Global" ? "Global, remote" : "India"}
             </button>
           ))}
         </div>
-        <label className="flex items-center gap-2 text-sm text-muted">
-          <input type="checkbox" checked={onePerCompany} onChange={(e) => setOnePerCompany(e.target.checked)} className="accent-brand" />
-          Best contact per company
+        <label className="flex items-center gap-2 text-muted">
+          <input type="checkbox" checked={onePerCompany} onChange={(e) => setOnePerCompany(e.target.checked)} className="accent-ink" />
+          One contact per company
         </label>
       </div>
 
-      <Card className="overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="border-b border-line bg-canvas text-left text-xs uppercase tracking-wide text-muted">
-              <tr>
-                <th className="w-10 px-4 py-3" />
-                <th className="px-2 py-3">Rank</th>
-                <th className="px-4 py-3">Person</th>
-                <th className="hidden px-4 py-3 lg:table-cell">Role</th>
-                <th className="px-4 py-3">Company</th>
-                <th className="hidden px-4 py-3 md:table-cell">Location</th>
-                <th className="px-4 py-3">Connection</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((p, i) => {
-                const isSel = selected.includes(p.founder.id);
-                const status = outreach[p.founder.id]?.status;
-                return (
-                  <tr
-                    key={p.founder.id}
-                    onClick={() => setOpen(p)}
-                    className={cx("cursor-pointer border-b border-line last:border-0 hover:bg-canvas", isSel && "bg-brand-soft/40")}
-                  >
-                    <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
-                      <input
-                        type="checkbox"
-                        aria-label={`Select ${p.founder.name}`}
-                        checked={isSel}
-                        onChange={() => toggleSelected(p.founder.id)}
-                        className="accent-brand"
-                      />
-                    </td>
-                    <td className="px-2 py-3 font-medium text-muted">{i + 1}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <Avatar name={p.founder.name} size={32} />
-                        <div>
-                          <div className="font-medium">{p.founder.name}</div>
-                          {status && status !== "not_contacted" && <div className="text-xs text-good">{STATUS_LABEL[status]}</div>}
-                        </div>
-                      </div>
-                    </td>
-                    <td className="hidden px-4 py-3 text-muted lg:table-cell">{p.founder.role}</td>
-                    <td className="px-4 py-3">
-                      <div className="font-medium">{p.startup.name}</div>
-                      <div className="text-xs text-muted">{p.startup.sector}</div>
-                    </td>
-                    <td className="hidden px-4 py-3 text-muted md:table-cell">{p.startup.city}</td>
-                    <td className="px-4 py-3">
-                      {p.reasons[0] ? (
-                        <div className="flex items-center gap-1.5">
-                          <Badge tone={["school", "company", "city", "hometown"].includes(p.reasons[0].kind) ? "good" : "brand"}>{p.reasons[0].label}</Badge>
-                          {p.reasons.length > 1 && <span className="text-xs text-muted">+{p.reasons.length - 1}</span>}
-                        </div>
-                      ) : (
-                        <span className="text-xs text-muted">-</span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </Card>
-      <p className="mt-3 text-xs text-muted">
-        Green connections are personal (same college, company, city). Blue ones are relevance (your skills match what they build).
+      <div className="overflow-x-auto border-t border-ink">
+        <table className="w-full text-sm">
+          <thead className="label border-b border-line text-left">
+            <tr>
+              <th className="w-8 py-2.5 pr-2" />
+              <th className="w-10 py-2.5 pr-2 font-normal">#</th>
+              <th className="py-2.5 pr-4 font-normal">Person</th>
+              <th className="py-2.5 pr-4 font-normal">Company</th>
+              <th className="hidden py-2.5 pr-4 font-normal md:table-cell">Location</th>
+              <th className="py-2.5 pr-4 font-normal">Strongest connection</th>
+              <th className="hidden py-2.5 font-normal sm:table-cell">Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((p, i) => {
+              const isSel = selected.includes(p.founder.id);
+              const status = outreach[p.founder.id]?.status;
+              const top = p.reasons[0];
+              return (
+                <tr
+                  key={p.founder.id}
+                  onClick={() => setOpen(p)}
+                  className={cx("cursor-pointer border-b border-line align-top transition-colors hover:bg-paper", isSel && "bg-paper")}
+                >
+                  <td className="py-3 pr-2" onClick={(e) => e.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      aria-label={`Select ${p.founder.name}`}
+                      checked={isSel}
+                      onChange={() => toggleSelected(p.founder.id)}
+                      className="mt-0.5 accent-ink"
+                    />
+                  </td>
+                  <td className="py-3 pr-2 font-mono text-xs text-muted tnum">{String(i + 1).padStart(2, "0")}</td>
+                  <td className="py-3 pr-4">
+                    <div className="font-medium">{p.founder.name}</div>
+                    <div className="text-[13px] text-muted">
+                      {p.founder.role}
+                      {status && status !== "not_contacted" && <span className="ml-2 text-good">· {STATUS_LABEL[status]}</span>}
+                    </div>
+                  </td>
+                  <td className="py-3 pr-4">
+                    <div>{p.startup.name}</div>
+                    <div className="text-[13px] text-muted">{p.startup.sector}</div>
+                  </td>
+                  <td className="hidden py-3 pr-4 text-muted md:table-cell">{p.startup.city}</td>
+                  <td className="py-3 pr-4">
+                    {top ? (
+                      <span className="flex flex-wrap items-center gap-x-2">
+                        <Badge tone={PERSONAL.includes(top.kind) ? "good" : "brand"}>{top.label}</Badge>
+                        {p.reasons.length > 1 && <span className="font-mono text-xs text-faint">+{p.reasons.length - 1} more</span>}
+                      </span>
+                    ) : (
+                      <span className="text-faint">None found</span>
+                    )}
+                  </td>
+                  <td className="hidden py-3 sm:table-cell">
+                    <ScoreBar value={p.score} max={max} />
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[13px] text-muted">
+        <Badge tone="good">Personal: same college, company or city</Badge>
+        <Badge tone="brand">Relevance: your work matches what they build</Badge>
       </p>
 
       {open && (

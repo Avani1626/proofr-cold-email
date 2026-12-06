@@ -1,7 +1,7 @@
 "use client";
 import { Download } from "lucide-react";
 import { useMemo } from "react";
-import { Avatar, Badge, Button, Card, Empty, LinkButton, PageHeader, cx } from "@/components/ui";
+import { Badge, Button, Empty, LinkButton, PageHeader, cx } from "@/components/ui";
 import { STATUS_LABEL, useApp } from "@/lib/store";
 import type { OutreachStatus } from "@/lib/types";
 import { useRanked } from "@/lib/useRanked";
@@ -51,17 +51,20 @@ export default function OutreachPage() {
 
   if (!rows.length)
     return (
-      <Empty title="Nothing to track yet">
-        <p className="text-sm text-muted">Once you draft or send an email it shows up here.</p>
+      <Empty title="Nothing to track yet.">
+        <p className="text-sm text-muted">Once you draft or send an email, it shows up here.</p>
         <LinkButton href="/people">Find people</LinkButton>
       </Empty>
     );
 
+  const field = "h-8 rounded-sm border border-transparent bg-transparent px-1.5 text-[13px] hover:border-line focus:border-ink focus:outline-none";
+
   return (
     <div>
       <PageHeader
+        step="Step 04"
         title="Outreach"
-        subtitle={`${sent} sent · ${replied} replied${sent ? ` (${Math.round((replied / sent) * 100)}% reply rate)` : ""}`}
+        subtitle="Everyone you have drafted or written to, with what happened next. Saved in this browser only."
         actions={
           <Button variant="secondary" size="sm" onClick={exportCsv}>
             <Download size={14} /> Export CSV
@@ -69,31 +72,35 @@ export default function OutreachPage() {
         }
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-5">
+      <dl className="mb-8 grid grid-cols-3 border-y border-line md:grid-cols-6">
         {counts.map(({ s, n }) => (
-          <Card key={s} className="p-4">
-            <div className="text-xs text-muted">{STATUS_LABEL[s]}</div>
-            <div className="mt-1 text-2xl font-semibold">{n}</div>
-          </Card>
+          <div key={s} className="border-r border-line px-4 py-3 first:pl-0">
+            <dt className="label">{STATUS_LABEL[s]}</dt>
+            <dd className="serif mt-1 text-3xl tnum">{n}</dd>
+          </div>
         ))}
-      </div>
+        <div className="px-4 py-3">
+          <dt className="label">Reply rate</dt>
+          <dd className="serif mt-1 text-3xl tnum">{sent ? `${Math.round((replied / sent) * 100)}%` : "–"}</dd>
+        </div>
+      </dl>
 
       {due.length > 0 && (
-        <div className="mb-4 rounded-lg bg-warn-soft px-4 py-3 text-sm text-warn">
-          <span className="font-medium">{due.length} follow-up{due.length > 1 ? "s" : ""} due:</span>{" "}
-          {due.map((r) => byId.get(r.founderId)?.founder.name).join(", ")}. A short, polite nudge 5 days after the first email roughly doubles replies.
-        </div>
+        <p className="mb-6 border-l-2 border-warn pl-3 text-sm text-warn">
+          <span className="font-medium">Follow-up due:</span> {due.map((r) => byId.get(r.founderId)?.founder.name).join(", ")}. One short, polite nudge is fine; more than
+          two is too many.
+        </p>
       )}
 
-      <Card className="overflow-x-auto">
+      <div className="overflow-x-auto border-t border-ink">
         <table className="w-full text-sm">
-          <thead className="border-b border-line bg-canvas text-left text-xs uppercase tracking-wide text-muted">
+          <thead className="label border-b border-line text-left">
             <tr>
-              <th className="px-4 py-3">Person</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Sent</th>
-              <th className="px-4 py-3">Follow up</th>
-              <th className="px-4 py-3">Note</th>
+              <th className="py-2.5 pr-4 font-normal">Person</th>
+              <th className="py-2.5 pr-4 font-normal">Status</th>
+              <th className="py-2.5 pr-4 font-normal">Sent</th>
+              <th className="py-2.5 pr-4 font-normal">Follow up</th>
+              <th className="py-2.5 font-normal">Note</th>
             </tr>
           </thead>
           <tbody>
@@ -101,24 +108,19 @@ export default function OutreachPage() {
               const p = byId.get(r.founderId)!;
               const overdue = r.status === "sent" && r.followUpAt && r.followUpAt <= Date.now();
               return (
-                <tr key={r.founderId} className="border-b border-line last:border-0">
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <Avatar name={p.founder.name} size={30} />
-                      <div>
-                        <div className="font-medium">{p.founder.name}</div>
-                        <div className="text-xs text-muted">{p.startup.name}</div>
-                      </div>
-                    </div>
+                <tr key={r.founderId} className="border-b border-line align-middle">
+                  <td className="py-3 pr-4">
+                    <div className="font-medium">{p.founder.name}</div>
+                    <div className="text-[13px] text-muted">{p.startup.name}</div>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-2">
-                      <Badge tone={TONE[r.status]}>{STATUS_LABEL[r.status]}</Badge>
+                  <td className="py-3 pr-4">
+                    <span className="flex items-center gap-1">
+                      <Badge tone={TONE[r.status]}>{""}</Badge>
                       <select
                         aria-label="Change status"
                         value={r.status}
                         onChange={(e) => setStatus(r.founderId, e.target.value as OutreachStatus)}
-                        className="h-8 rounded-md border border-line bg-white px-2 text-xs"
+                        className={cx(field, "cursor-pointer")}
                       >
                         {ORDER.map((s) => (
                           <option key={s} value={s}>
@@ -126,24 +128,25 @@ export default function OutreachPage() {
                           </option>
                         ))}
                       </select>
-                    </div>
+                    </span>
                   </td>
-                  <td className="px-4 py-3 text-muted">{fmt(r.sentAt)}</td>
-                  <td className={cx("px-4 py-3", overdue ? "font-medium text-warn" : "text-muted")}>
+                  <td className="py-3 pr-4 font-mono text-xs text-muted tnum">{fmt(r.sentAt)}</td>
+                  <td className={cx("py-3 pr-4", overdue ? "text-warn" : "text-muted")}>
                     <input
                       type="date"
                       aria-label="Follow-up date"
                       value={r.followUpAt ? new Date(r.followUpAt).toISOString().slice(0, 10) : ""}
                       onChange={(e) => setFollowUp(r.founderId, e.target.value ? new Date(e.target.value).getTime() + day / 2 : undefined)}
-                      className="h-8 rounded-md border border-line bg-white px-2 text-xs"
+                      className={cx(field, "font-mono text-xs")}
                     />
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="py-3">
                     <input
                       defaultValue={r.note ?? ""}
                       onBlur={(e) => setStatus(r.founderId, r.status, e.target.value)}
                       placeholder="Add a note"
-                      className="h-8 w-full min-w-40 rounded-md border border-line bg-white px-2 text-xs"
+                      aria-label="Note"
+                      className={cx(field, "w-full min-w-40 placeholder:text-faint")}
                     />
                   </td>
                 </tr>
@@ -151,7 +154,7 @@ export default function OutreachPage() {
             })}
           </tbody>
         </table>
-      </Card>
+      </div>
     </div>
   );
 }
