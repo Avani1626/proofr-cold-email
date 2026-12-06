@@ -52,7 +52,7 @@ Describes what every item looks like, like choosing spreadsheet columns before f
 
 ## Step 7: Fact checking against Wikipedia (`scripts/verify-facts.ts`)
 - Downloads each company's and founder's Wikipedia article and checks whether a fact (e.g. "IIT Delhi") appears **near the founder's name**.
-- **Result:** 28 of 106 facts verified. Facts that can't be verified are shown as "public sources, not auto-verified".
+- **Result:** 28 of 106 facts verified at first; after fixing page names and adding the infra and global startups, **35 of 132**. Facts that can't be verified are shown as "public sources, not auto-verified".
 - **Problem 1:** Node's built-in `fetch` ignored the machine's proxy. **Fix:** run with `NODE_USE_ENV_PROXY=1`.
 - **Problem 2:** Wikipedia said "too many requests" (the cloud machine shares an internet address). **Fix:** batch 50 page lookups into one request, wait 1 s between pages.
 - **Problem 3:** about half the startups (Razorpay, Zetwerk…) have **no Wikipedia page at all**. Honest limitation. At scale we'd add Wikidata, company Team pages and the YC directory.
@@ -88,3 +88,31 @@ Score = **common ground** + **relevance**:
 - **AI second:** an open-source model in the browser rewrites it more naturally, using only a "fact sheet".
 - **Truth check:** any name or number in the AI draft that isn't in the facts is highlighted before sending.
 - **Bugs found while reading the drafts:** "I upstream contributor…" (bad grammar from a verb rule), a broken fragment because PDFs wrap lines mid-sentence, "opentelemetry" in lowercase. **Fixes:** rejoin wrapped lines into sentences, prefer concrete proof lines (with a verb, a number, "merged"), keep proper names as written.
+
+## Step 12: Finding founder emails (`scripts/find-emails.ts`, `src/lib/emailFinder.ts`)
+1. **Guess the format:** first@, first.last@, firstlast@, flast@… Founders at small startups most often use first@, so it's ranked first.
+2. **Check the domain receives email:** a DNS "MX" lookup through Google's free DNS-over-HTTPS API. **Done for all 69 domains**: 59 Google Workspace, 5 Microsoft 365, 5 behind security gateways.
+3. **Check the mailbox (SMTP):** connect to the mail server, ask "does this address exist?" (RCPT TO) without sending anything, and also ask about a random address to detect "catch-all" servers that say yes to everything.
+- **Problem:** this needs internet port 25, which this cloud machine (and most home and cloud networks) blocks. **Decision:** the code is written (`--smtp` flag) but must run from a cheap VPS. We say so honestly rather than fake results.
+- **Bug found:** Navi showed as "Google" and Skyroot as "Microsoft", but their *main* mail server is a security filter (Proofpoint, Fortinet). **Fix:** classify by the primary server only. Added a "Security gateway" category (these usually hide whether a mailbox exists).
+- **Privacy:** domain-level results are committed; per-person verification results go to `private/` (never uploaded).
+
+## Step 13: The screens (UI)
+| Screen | What's on it |
+|---|---|
+| Home | What the tool does, the 4 steps |
+| Background | CV drop zone, "try a fictional sample CV", 3 questions, editable "What we read" panel |
+| People | Ranked table (Rank · Person · Role · Company · Location · Connection), filters, search, select, profile side panel |
+| Emails | People list, editable draft, AI rewrite, truth check, "Why this email" panel, test-mode send |
+| Outreach | Status counts, follow-ups due, status dropdown, notes, CSV export |
+| Database | All startups, mail-server results, the email-finding method and costs |
+
+- **The "store"** keeps everything in the browser's localStorage: no database server, no cost, and the CV never leaves the device.
+- **Hydration problem (avoided):** the server renders the page without the user's saved data, the browser then loads it, and the two versions disagree. **Fix:** the app shell waits until the browser has loaded the saved data before drawing the page.
+
+## Step 14: Checking quality
+- **Type check** (TypeScript): 0 errors. **Lint** (style checker): initially 1,589 problems, almost all from pdf.js's minified file we copy into `public/`. **Fix:** skip that folder. Also turned off a pedantic apostrophe rule.
+- **Production build** passes: every page about 130 KB.
+- **End-to-end test** in a real (headless) browser: upload the CV → ranked people → profile → 10 drafts → "Open in Gmail" → outreach → database. **0 browser errors.**
+- **The AI on a machine without a GPU:** the test browser has no GPU, so WebLLM can't start. The app shows a plain message and keeps the template draft, so **the flow never breaks**.
+- **Text bugs found by reading screenshots:** "a observability company" → "an"; "works on Open source" → natural phrasing per concept; the city mentioned twice in one email → skip it in the intro when the city *is* the connection.

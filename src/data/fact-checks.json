@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-06T06:42:19.188Z",
+  "generatedAt": "2026-12-06T06:58:30.309Z",
   "method": "Wikipedia plain-text article, fact spelling found within ~400 chars of the founder's name, or anywhere in the founder's own article",
   "summary": {
-    "facts": 115,
-    "verified": 30,
-    "wikipediaPagesFound": 31,
-    "wikipediaPagesTried": 34
+    "facts": 132,
+    "verified": 35,
+    "wikipediaPagesFound": 37,
+    "wikipediaPagesTried": 41
   },
   "founders": {
     "harshil-mathur": [
@@ -291,8 +291,7 @@
       {
         "fact": "Flipkart",
         "kind": "company",
-        "status": "verified",
-        "source": "https://en.wikipedia.org/wiki/PhonePe"
+        "status": "unverified"
       }
     ],
     "rahul-chari": [
@@ -457,14 +456,16 @@
       {
         "fact": "BITS Pilani",
         "kind": "school",
-        "status": "unverified"
+        "status": "verified",
+        "source": "https://en.wikipedia.org/wiki/Pixxel"
       }
     ],
     "kshitij-khandelwal": [
       {
         "fact": "BITS Pilani",
         "kind": "school",
-        "status": "unverified"
+        "status": "verified",
+        "source": "https://en.wikipedia.org/wiki/Pixxel"
       }
     ],
     "srinath-ravichandran": [],
@@ -778,6 +779,142 @@
         "status": "unverified"
       }
     ],
-    "rahul-sasi": []
+    "rahul-sasi": [],
+    "abhishek-nayak": [],
+    "arpit-mohan": [],
+    "nikhil-nandagopal": [],
+    "navaneeth-pk": [],
+    "liyas-thomas": [],
+    "james-hawkins": [],
+    "tim-glaser": [],
+    "paul-copplestone": [],
+    "ant-wilson": [],
+    "raj-dutt": [],
+    "torkel-odegaard": [],
+    "anthony-woods": [],
+    "avery-pennarun": [
+      {
+        "fact": "Google",
+        "kind": "company",
+        "status": "verified",
+        "source": "https://en.wikipedia.org/wiki/Tailscale"
+      }
+    ],
+    "david-crawshaw": [
+      {
+        "fact": "Google",
+        "kind": "company",
+        "status": "verified",
+        "source": "https://en.wikipedia.org/wiki/Tailscale"
+      }
+    ],
+    "david-carney": [
+      {
+        "fact": "Google",
+        "kind": "company",
+        "status": "verified",
+        "source": "https://en.wikipedia.org/wiki/Tailscale"
+      }
+    ],
+    "brad-fitzpatrick": [
+      {
+        "fact": "Google",
+        "kind": "company",
+        "status": "verified",
+        "source": "https://en.wikipedia.org/wiki/Brad_Fitzpatrick"
+      }
+    ],
+    "joe-duffy": [
+      {
+        "fact": "Microsoft",
+        "kind": "company",
+        "status": "unverified"
+      }
+    ],
+    "eric-rudder": [
+      {
+        "fact": "Microsoft",
+        "kind": "company",
+        "status": "unverified"
+      }
+    ],
+    "pawel-hytry": [],
+    "marcin-wyszynski": [],
+    "charity-majors": [
+      {
+        "fact": "Facebook",
+        "kind": "company",
+        "status": "unverified"
+      },
+      {
+        "fact": "Parse",
+        "kind": "company",
+        "status": "unverified"
+      }
+    ],
+    "christine-yen": [
+      {
+        "fact": "Facebook",
+        "kind": "company",
+        "status": "unverified"
+      },
+      {
+        "fact": "Parse",
+        "kind": "company",
+        "status": "unverified"
+      }
+    ],
+    "maxim-fateev": [
+      {
+        "fact": "Uber",
+        "kind": "company",
+        "status": "unverified"
+      },
+      {
+        "fact": "Amazon",
+        "kind": "company",
+        "status": "unverified"
+      }
+    ],
+    "samar-abbas": [
+      {
+        "fact": "Uber",
+        "kind": "company",
+        "status": "unverified"
+      },
+      {
+        "fact": "Microsoft",
+        "kind": "company",
+        "status": "unverified"
+      }
+    ],
+    "guillermo-rauch": [],
+    "anurag-goel": [
+      {
+        "fact": "IIT Delhi",
+        "kind": "school",
+        "status": "unverified"
+      },
+      {
+        "fact": "Stripe",
+        "kind": "company",
+        "status": "unverified"
+      }
+    ],
+    "alex-bouaziz": [],
+    "shuo-wang": [],
+    "job-van-der-voort": [
+      {
+        "fact": "GitLab",
+        "kind": "company",
+        "status": "unverified"
+      }
+    ],
+    "marcelo-lebre": [],
+    "wade-foster": [],
+    "bryan-helmig": [],
+    "mike-knoop": [],
+    "augusto-marietti": [],
+    "marco-palladino": []
   }
 }
