@@ -10,6 +10,8 @@
  */
 import nodemailer from "nodemailer";
 import { NextResponse } from "next/server";
+import { STARTUPS } from "@/data/startups";
+import { testRecipientProblem } from "@/lib/emailFinder";
 
 export const runtime = "nodejs";
 
@@ -25,6 +27,9 @@ export async function POST(req: Request) {
   if (!subject || !text || text.length > 5000) return NextResponse.json({ error: "Missing or too-long subject/body." }, { status: 400 });
 
   const to = process.env.TEST_RECIPIENT || process.env.SMTP_USER!;
+  // Belt and braces: even a misconfigured TEST_RECIPIENT can't point at a founder.
+  const problem = testRecipientProblem(to, STARTUPS.map((s) => s.domain));
+  if (problem) return NextResponse.json({ error: problem }, { status: 400 });
   const transport = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port: Number(process.env.SMTP_PORT ?? 465),

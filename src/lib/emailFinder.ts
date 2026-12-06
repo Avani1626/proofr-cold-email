@@ -73,3 +73,17 @@ export const PROVIDER_NOTES: Record<DomainCheck["provider"], string> = {
   Other: "Self-hosted or security gateway: results vary; treat as unverified unless confirmed elsewhere.",
   None: "No MX record: this domain does not receive email; every guess will bounce.",
 };
+
+/**
+ * Test-mode guard: the send box must never target a founder. Rejects invalid
+ * addresses and any address at (or under) a startup domain in our database.
+ */
+export function testRecipientProblem(email: string, blockedDomains: string[]): string | null {
+  const v = email.trim().toLowerCase();
+  if (!v) return "Enter your own email address.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return "That doesn't look like an email address.";
+  const domain = v.split("@")[1];
+  if (blockedDomains.some((d) => domain === d || domain.endsWith("." + d)))
+    return `Test mode: you can't send to @${domain}. That's a startup in our database. Use your own address.`;
+  return null;
+}

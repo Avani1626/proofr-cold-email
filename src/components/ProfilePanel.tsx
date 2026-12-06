@@ -27,7 +27,10 @@ export function ProfilePanel({
 }) {
   const { founder: f, startup: s, reasons } = person;
   const domain = DOMAINS.get(s.domain);
-  const guesses = candidates(f.name, s.domain, s.stage).slice(0, 4);
+  // Formats only ("first.last@domain"): we never publish a real person's guessed address.
+  const formats = candidates(f.name, s.domain, s.stage)
+    .slice(0, 4)
+    .map((c) => ({ pattern: c.pattern, label: `${c.pattern}@${s.domain}` }));
 
   return (
     <div className="fixed inset-0 z-40 flex justify-end bg-ink/20" onClick={onClose}>
@@ -131,15 +134,16 @@ export function ProfilePanel({
 
           {/* Email */}
           <section>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Email (best guesses)</h3>
+            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Email</h3>
             <div className="rounded-lg border border-line p-3 text-sm">
+              <p className="mb-2 text-xs text-muted">Likely address formats at {s.domain}, most likely first:</p>
               <ul className="flex flex-col gap-1">
-                {guesses.map((g, i) => (
-                  <li key={g.email} className="flex items-center justify-between gap-2">
+                {formats.map((g, i) => (
+                  <li key={g.pattern} className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-2 font-mono text-xs">
-                      <Mail size={12} className="text-muted" /> {g.email}
+                      <Mail size={12} className="text-muted" /> {g.label}
                     </span>
-                    <span className="text-xs text-muted">{i === 0 ? "most likely" : g.pattern}</span>
+                    {i === 0 && <span className="text-xs text-muted">most likely</span>}
                   </li>
                 ))}
               </ul>
@@ -153,7 +157,7 @@ export function ProfilePanel({
                 ) : (
                   "Domain not checked yet."
                 )}
-                <p className="mt-1">Unverified guesses. In test mode nothing is sent to this person: sends go to your own address.</p>
+                <p className="mt-1">We show formats, not personal addresses, on the public site. Finding and verifying the exact address is done offline with <code>npm run find:emails</code>. In test mode nothing is sent to this person.</p>
               </div>
             </div>
           </section>

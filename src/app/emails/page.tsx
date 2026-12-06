@@ -3,10 +3,14 @@ import { AlertTriangle, Check, Cpu, Loader2, Mail, RotateCcw, Send, ShieldCheck,
 import { useEffect, useMemo, useState } from "react";
 import { Avatar, Badge, Button, Card, Empty, LinkButton, PageHeader, cx } from "@/components/ui";
 import { buildLlmPrompt, draftFromTemplate, truthCheck } from "@/lib/email";
+import { STARTUPS } from "@/data/startups";
+import { testRecipientProblem } from "@/lib/emailFinder";
 import { MODEL_LABEL, loadModel, rewriteEmail, webGpuAvailable } from "@/lib/llm";
 import { STATUS_LABEL, useApp } from "@/lib/store";
 import type { RankedPerson } from "@/lib/types";
 import { useRanked } from "@/lib/useRanked";
+
+const BLOCKED_DOMAINS = STARTUPS.map((s) => s.domain.toLowerCase());
 
 export default function EmailsPage() {
   const { selected, drafts, setDraft, facts, outreach, setStatus, testEmail, setTestEmail, toggleSelected } = useApp();
@@ -163,6 +167,8 @@ function Editor({
     save(t.subject, t.body, "template");
   }
 
+  const recipientProblem = testRecipientProblem(testEmail, BLOCKED_DOMAINS);
+  const canSend = !recipientProblem;
   const testSubject = `[TEST → ${person.founder.name}, ${person.startup.name}] ${subject}`;
   const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(testEmail)}&su=${encodeURIComponent(testSubject)}&body=${encodeURIComponent(body)}`;
 
@@ -261,27 +267,29 @@ function Editor({
             <input
               value={testEmail}
               onChange={(e) => setTestEmail(e.target.value)}
-              placeholder="your-email@example.com"
+              placeholder="your own email (test mode)"
+              aria-label="Your own email for test sends"
               className="h-9 min-w-56 flex-1 rounded-md border border-line bg-white px-2.5 text-sm"
             />
             <a
-              href={testEmail ? gmailUrl : undefined}
+              href={canSend ? gmailUrl : undefined}
               target="_blank"
               rel="noreferrer"
-              onClick={() => testEmail && onSent()}
+              onClick={() => canSend && onSent()}
               className={cx(
                 "inline-flex h-9 items-center gap-2 rounded-lg bg-brand px-3 text-sm font-medium text-white",
-                !testEmail && "pointer-events-none opacity-50",
+                !canSend && "pointer-events-none opacity-50",
               )}
             >
               <Mail size={14} /> Open in Gmail
             </a>
             {smtpReady && (
-              <Button size="sm" variant="secondary" onClick={sendViaServer} disabled={!testEmail}>
+              <Button size="sm" variant="secondary" onClick={sendViaServer} disabled={!canSend}>
                 Send via server
               </Button>
             )}
           </div>
+          {testEmail && recipientProblem && <p className="mt-2 text-xs text-warn">{recipientProblem}</p>}
           {sendMsg && <p className="mt-2 text-xs text-muted">{sendMsg}</p>}
         </div>
       </Card>

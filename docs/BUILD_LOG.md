@@ -116,3 +116,7 @@ Score = **common ground** + **relevance**:
 - **End-to-end test** in a real (headless) browser: upload the CV → ranked people → profile → 10 drafts → "Open in Gmail" → outreach → database. **0 browser errors.**
 - **The AI on a machine without a GPU:** the test browser has no GPU, so WebLLM can't start. The app shows a plain message and keeps the template draft, so **the flow never breaks**.
 - **Text bugs found by reading screenshots:** "a observability company" → "an"; "works on Open source" → natural phrasing per concept; the city mentioned twice in one email → skip it in the intro when the city *is* the connection.
+
+## Step 15: Making it safe to share publicly
+- **Loophole found:** the "test mode" send box accepted *any* address, so a stranger could have typed a founder's email and used the tool to cold-email real people. **Fix:** any address at one of the 69 startup domains (or their subdomains) is rejected, in the browser *and* in the server route, so it can't be bypassed. Limitation: it can't stop someone typing a founder's personal Gmail. The real safeguard is that the tool never shows real addresses (next point).
+- **Privacy:** the public profile panel showed guessed addresses of real people. **Fix:** it now shows only *formats* (`first.last@druva.com`) plus the mail-server check. Exact addresses are only produced offline by the script.
