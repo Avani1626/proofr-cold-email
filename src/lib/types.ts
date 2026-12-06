@@ -60,6 +60,10 @@ export type MatchReason = {
   label: string; // short chip, e.g. "IIT Delhi"
   detail: string; // sentence used in emails / tooltips
   weight: number;
+  /** For skill matches: which concept matched (see CONCEPTS in match.ts). */
+  conceptId?: string;
+  /** A line quoted from the user's own CV that proves this link. */
+  evidence?: string;
 };
 
 export type RankedPerson = {

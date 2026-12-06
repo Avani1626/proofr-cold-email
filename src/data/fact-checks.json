@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-06T06:35:23.590Z",
+  "generatedAt": "2026-12-06T06:42:19.188Z",
   "method": "Wikipedia plain-text article, fact spelling found within ~400 chars of the founder's name, or anywhere in the founder's own article",
   "summary": {
-    "facts": 106,
-    "verified": 28,
-    "wikipediaPagesFound": 27,
-    "wikipediaPagesTried": 50
+    "facts": 115,
+    "verified": 30,
+    "wikipediaPagesFound": 31,
+    "wikipediaPagesTried": 34
   },
   "founders": {
     "harshil-mathur": [
@@ -457,16 +457,14 @@
       {
         "fact": "BITS Pilani",
         "kind": "school",
-        "status": "verified",
-        "source": "https://en.wikipedia.org/wiki/Pixxel"
+        "status": "unverified"
       }
     ],
     "kshitij-khandelwal": [
       {
         "fact": "BITS Pilani",
         "kind": "school",
-        "status": "verified",
-        "source": "https://en.wikipedia.org/wiki/Pixxel"
+        "status": "unverified"
       }
     ],
     "srinath-ravichandran": [],
@@ -706,6 +704,80 @@
     "abhay-hanjura": [],
     "vivek-gupta": [],
     "umesh-sachdev": [],
-    "ravi-saraogi": []
+    "ravi-saraogi": [],
+    "pranay-prateek": [],
+    "ankit-nayan": [],
+    "nishant-modak": [],
+    "aniket-rao": [],
+    "jaspreet-singh": [
+      {
+        "fact": "Veritas",
+        "kind": "company",
+        "status": "verified",
+        "source": "https://en.wikipedia.org/wiki/Druva"
+      }
+    ],
+    "milind-borate": [
+      {
+        "fact": "Veritas",
+        "kind": "company",
+        "status": "verified",
+        "source": "https://en.wikipedia.org/wiki/Druva"
+      }
+    ],
+    "sharad-sanghi": [
+      {
+        "fact": "Netmagic",
+        "kind": "company",
+        "status": "unverified"
+      }
+    ],
+    "dheeraj-pandey": [
+      {
+        "fact": "Nutanix",
+        "kind": "company",
+        "status": "verified",
+        "source": "https://en.wikipedia.org/wiki/Dheeraj_Pandey"
+      }
+    ],
+    "manoj-agarwal": [
+      {
+        "fact": "Nutanix",
+        "kind": "company",
+        "status": "unverified"
+      }
+    ],
+    "jyoti-bansal": [
+      {
+        "fact": "IIT Delhi",
+        "kind": "school",
+        "status": "unverified"
+      },
+      {
+        "fact": "AppDynamics",
+        "kind": "company",
+        "status": "verified",
+        "source": "https://en.wikipedia.org/wiki/Jyoti_Bansal"
+      }
+    ],
+    "vimal-kumar": [],
+    "sheetal-lalwani": [],
+    "akash-sinha": [],
+    "reeju-datta": [],
+    "girish-redekar": [
+      {
+        "fact": "RecruiterBox",
+        "kind": "company",
+        "status": "unverified"
+      }
+    ],
+    "raghuram-kalyanaraman": [
+      {
+        "fact": "RecruiterBox",
+        "kind": "company",
+        "status": "unverified"
+      }
+    ],
+    "rahul-sasi": []
   }
 }
