@@ -11,7 +11,7 @@ import { useApp } from "@/lib/store";
 import type { RankedPerson } from "@/lib/types";
 import { useRanked } from "@/lib/useRanked";
 
-type Loaded = IssuesSnapshot & { source?: "live" | "snapshot" };
+type Loaded = IssuesSnapshot & { source?: "live" | "snapshot" | "mixed" };
 const STARTUP = new Map(STARTUPS.map((s) => [s.id, s]));
 
 function ago(iso: string) {
@@ -108,7 +108,7 @@ export default function OpenSourcePage() {
         )}
         <span className="font-mono text-xs text-muted tnum">
           {data ? `${fits.length} issues` : "Loading issues from GitHub…"}
-          {data?.fetchedAt && data.issues.length > 0 && ` · ${data.source === "live" ? "live" : "snapshot"}, checked ${ago(data.fetchedAt)}`}
+          {data?.fetchedAt && data.issues.length > 0 && ` · ${data.source === "snapshot" ? "saved snapshot" : "live from GitHub"}, checked ${ago(data.fetchedAt)}`}
         </span>
       </div>
 

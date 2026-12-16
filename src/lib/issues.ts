@@ -18,7 +18,7 @@ export type Issue = {
   body: string;
 };
 
-export type IssuesSnapshot = { fetchedAt: string; issues: Issue[]; errors: string[] };
+export type IssuesSnapshot = { fetchedAt: string; issues: Issue[]; errors: string[]; failedRepos?: string[] };
 
 const LABELS = `label:"good first issue","help wanted","beginner friendly"`;
 /** Busy repos get a search of their own so they can't crowd out the small ones. */
@@ -55,21 +55,40 @@ type SearchItem = {
   body: string | null;
 };
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Runs the searches one at a time with a pause between them. GitHub allows
+ * about 10 searches a minute without a key, and shared server IPs (like
+ * Vercel's) can hit a "slow down" answer, so each search retries twice with
+ * a growing wait. Repos whose search still fails are listed in failedRepos,
+ * so the caller can keep their issues from the last good snapshot.
+ */
 export async function fetchIssues(token?: string, init?: RequestInit): Promise<IssuesSnapshot> {
-  const out: IssuesSnapshot = { fetchedAt: new Date().toISOString(), issues: [], errors: [] };
-  for (const q of searchQueries()) {
+  const out: IssuesSnapshot = { fetchedAt: new Date().toISOString(), issues: [], errors: [], failedRepos: [] };
+  const queries = searchQueries();
+  for (const [qi, q] of queries.entries()) {
+    if (qi > 0) await sleep(token ? 300 : 1500);
     const url = `https://api.github.com/search/issues?q=${encodeURIComponent(q)}&sort=updated&order=desc&per_page=40`;
-    const res = await fetch(url, {
-      ...init,
-      headers: {
-        accept: "application/vnd.github+json",
-        "x-github-api-version": "2022-11-28",
-        "user-agent": "common-ground-cold-email-tool",
-        ...(token ? { authorization: `Bearer ${token}` } : {}),
-      },
-    });
-    if (!res.ok) {
-      out.errors.push(`GitHub search answered ${res.status}`);
+    let res: Response | null = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      res = await fetch(url, {
+        ...init,
+        headers: {
+          accept: "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28",
+          "user-agent": "common-ground-cold-email-tool",
+          ...(token ? { authorization: `Bearer ${token}` } : {}),
+        },
+      });
+      if (res.status !== 403 && res.status !== 429) break;
+      const wait = Number(res.headers.get("retry-after")) || 3 * (attempt + 1);
+      await sleep(Math.min(wait, 10) * 1000);
+    }
+    const repos = [...q.matchAll(/repo:(\S+)/g)].map((m) => m[1]);
+    if (!res || !res.ok) {
+      out.errors.push(`GitHub search for ${repos.join(", ")} answered ${res?.status ?? "nothing"}`);
+      out.failedRepos!.push(...repos);
       continue;
     }
     const json = (await res.json()) as { items: SearchItem[] };
