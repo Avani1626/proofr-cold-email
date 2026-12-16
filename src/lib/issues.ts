@@ -60,18 +60,25 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /**
  * Runs the searches one at a time with a pause between them. GitHub allows
  * about 10 searches a minute without a key, and shared server IPs (like
- * Vercel's) can hit a "slow down" answer, so each search retries twice with
- * a growing wait. Repos whose search still fails are listed in failedRepos,
- * so the caller can keep their issues from the last good snapshot.
+ * Vercel's) can hit a "slow down" answer. A refused search is retried once;
+ * if it's refused again we stop for this refresh instead of hammering GitHub.
+ * Repos whose search didn't run or failed are listed in failedRepos, so the
+ * caller can keep their issues from the last good snapshot.
  */
 export async function fetchIssues(token?: string, init?: RequestInit): Promise<IssuesSnapshot> {
   const out: IssuesSnapshot = { fetchedAt: new Date().toISOString(), issues: [], errors: [], failedRepos: [] };
   const queries = searchQueries();
+  let limited = false;
   for (const [qi, q] of queries.entries()) {
+    const repos = [...q.matchAll(/repo:(\S+)/g)].map((m) => m[1]);
+    if (limited) {
+      out.failedRepos!.push(...repos); // GitHub asked us to slow down: don't keep knocking
+      continue;
+    }
     if (qi > 0) await sleep(token ? 300 : 1500);
     const url = `https://api.github.com/search/issues?q=${encodeURIComponent(q)}&sort=updated&order=desc&per_page=40`;
     let res: Response | null = null;
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let attempt = 0; attempt < 2; attempt++) {
       res = await fetch(url, {
         ...init,
         headers: {
@@ -82,10 +89,9 @@ export async function fetchIssues(token?: string, init?: RequestInit): Promise<I
         },
       });
       if (res.status !== 403 && res.status !== 429) break;
-      const wait = Number(res.headers.get("retry-after")) || 3 * (attempt + 1);
-      await sleep(Math.min(wait, 10) * 1000);
+      if (attempt === 0) await sleep(Math.min(Number(res.headers.get("retry-after")) || 3, 5) * 1000);
     }
-    const repos = [...q.matchAll(/repo:(\S+)/g)].map((m) => m[1]);
+    if (res && (res.status === 403 || res.status === 429)) limited = true;
     if (!res || !res.ok) {
       out.errors.push(`GitHub search for ${repos.join(", ")} answered ${res?.status ?? "nothing"}`);
       out.failedRepos!.push(...repos);
@@ -111,49 +117,68 @@ export async function fetchIssues(token?: string, init?: RequestInit): Promise<I
 
 // ---------------------------------------------------------------- fit for one user
 
-/** Words that link a CV skill to the way issues talk about it. */
+/**
+ * Specific words that link a CV skill to the way issues talk about it.
+ * Only unambiguous terms: "workflow" would match every Temporal issue and
+ * "role" every permissions issue, so words like that are left out.
+ */
 const SYNONYMS: Record<string, string[]> = {
-  kubernetes: ["kubernetes", "k8s", "helm", "kubectl", "operator", "pod"],
-  helm: ["helm", "chart"],
-  terraform: ["terraform", "hcl", "provider"],
-  docker: ["docker", "dockerfile", "container", "image", "compose"],
-  aws: ["aws", "s3", "lambda", "dynamodb", "sqs", "iam", "cloudwatch", "ec2"],
-  "github actions": ["github actions", "workflow", "ci ", "ci/", "pipeline"],
-  "ci/cd": ["ci/cd", "pipeline", "github actions", "workflow"],
-  prometheus: ["prometheus", "metrics", "promql", "alertmanager", "alert"],
-  grafana: ["grafana", "dashboard"],
-  opentelemetry: ["opentelemetry", "otel", "otlp", "tracing", "traces", "span", "instrumentation"],
-  python: ["python", ".py", "pytest", "django", "fastapi"],
-  bash: ["bash", "shell", "script"],
-  linux: ["linux"],
-  security: ["security", "auth", "rbac", "permission", "oauth", "jwt"],
-  oauth2: ["oauth", "oidc", "sso"],
-  rbac: ["rbac", "role", "permission"],
+  kubernetes: ["kubernetes", "k8s", "kubectl", "helm"],
+  helm: ["helm", "helm chart"],
+  terraform: ["terraform"],
+  docker: ["docker", "dockerfile", "docker compose", "docker-compose", "container image"],
+  aws: ["aws", "amazon web services", "s3", "lambda", "dynamodb", "sqs", "cloudwatch", "ec2", "eks", "ecs"],
+  "github actions": ["github actions", "github action"],
+  "ci/cd": ["ci/cd", "ci pipeline", "github actions"],
+  prometheus: ["prometheus", "promql", "alertmanager"],
+  opentelemetry: ["opentelemetry", "otel", "otlp"],
+  python: ["python", "pytest"],
+  bash: ["bash", "shell script"],
+  linux: ["linux", "systemd"],
+  security: ["security", "vulnerability", "cve"],
+  oauth2: ["oauth", "oidc"],
+  rbac: ["rbac"],
   cloudwatch: ["cloudwatch"],
-  logging: ["logging", "logs", "log "],
-  typescript: ["typescript", ".ts", "tsx"],
-  react: ["react", "component", ".tsx", "frontend", "ui"],
-  go: ["golang", " go ", ".go"],
-  postgres: ["postgres", "postgresql", "sql"],
-  rest: ["rest", "api", "endpoint"],
+  "step functions": ["step functions"],
+  postgres: ["postgres", "postgresql"],
 };
+
+const esc = (w: string) => w.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+const hit = (text: string, words: string[]) => words.some((w) => new RegExp(`(^|[^a-z0-9])${esc(w)}($|[^a-z0-9])`, "i").test(text));
+
+/** GitHub issue text without markdown symbols, for a one-line preview. */
+export const plain = (md: string) =>
+  md
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/!\[[^\]]*\]\([^)]*\)?/g, " ") // images
+    .replace(/<[^>]*>?/g, " ") // html tags, including ones cut off at the end
+    .replace(/\[([^\]]*)\]\([^)]*\)?/g, "$1") // [text](link) -> text
+    .replace(/https?:\/\/\S+/g, " ")
+    .replace(/[#*`>_~|!]+/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 
 export type IssueFit = { issue: Issue; score: number; matched: string[] };
 
 export function fitIssues(issues: Issue[], skills: string[], stackOf: (repo: string) => string[]): IssueFit[] {
-  const mine = skills.map((s) => s.toLowerCase());
+  // Skills too generic to tell anything from an issue ("Git", "REST", "LLM") are skipped.
+  const GENERIC = new Set(["git", "rest", "llm", "jwt", "pkce", "api", "cloud", "ai", "sns", "iam"]);
+  const mine = skills.map((s) => s.toLowerCase()).filter((s) => !GENERIC.has(s));
+  const now = Date.now();
   return issues
     .map((issue) => {
-      const title = ` ${issue.title.toLowerCase()} ${issue.labels.join(" ").toLowerCase()} `;
-      const body = ` ${issue.body.toLowerCase()} `;
+      const repoName = issue.repo.split("/")[1]?.toLowerCase() ?? "";
+      const title = `${issue.title} ${issue.labels.join(" ")}`;
+      const body = plain(issue.body);
       const matched = new Set<string>();
       let score = 0;
       for (const skill of mine) {
+        if (repoName.includes(skill)) continue; // every Grafana issue mentions Grafana
         const words = SYNONYMS[skill] ?? [skill];
-        if (words.some((w) => title.includes(w))) {
+        if (hit(title, words)) {
           score += 4;
           matched.add(skill);
-        } else if (words.some((w) => body.includes(w))) {
+        } else if (hit(body, words)) {
           score += 1;
           matched.add(skill);
         }
@@ -162,7 +187,9 @@ export function fitIssues(issues: Issue[], skills: string[], stackOf: (repo: str
       if (stack.some((s) => mine.includes(s))) score += 1;
       if (issue.labels.some((l) => /good.first|beginner|first-timers/i.test(l))) score += 2;
       if (issue.comments <= 3) score += 1;
-      if (/\bdocs?\b|documentation|typo|readme/i.test(issue.title)) score += 1; // approachable for anyone
+      const days = (now - +new Date(issue.updatedAt)) / 86400000;
+      if (days < 90) score += 1;
+      else if (days > 365) score -= 2; // probably abandoned
       const pretty = [...matched].map((m) => skills.find((s) => s.toLowerCase() === m) ?? m);
       return { issue, score, matched: pretty };
     })

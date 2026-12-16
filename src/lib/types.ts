@@ -103,4 +103,13 @@ export type OutreachRecord = {
 };
 
 /** An open-source issue the user plans to take (or has opened a PR for) before writing to the founder. */
-export type IssuePick = { repo: string; number: number; title: string; url: string; prUrl?: string };
+export type IssuePick = {
+  repo: string;
+  number: number;
+  title: string;
+  url: string;
+  prUrl?: string;
+  /** CV skills the issue mentions, and the CV line that proves them. */
+  skills?: string[];
+  evidence?: string;
+};

@@ -6,9 +6,10 @@ import { Button, LinkButton, PageHeader, cx } from "@/components/ui";
 import snapshot from "@/data/issues.json";
 import { OPEN_SOURCE, REPO_BY_NAME } from "@/data/open-source";
 import { STARTUPS } from "@/data/startups";
-import { fitIssues, type IssueFit, type IssuesSnapshot } from "@/lib/issues";
+import { fitIssues, plain, type IssueFit, type IssuesSnapshot } from "@/lib/issues";
 import { useApp } from "@/lib/store";
 import type { RankedPerson } from "@/lib/types";
+import { evidenceFor } from "@/lib/match";
 import { useRanked } from "@/lib/useRanked";
 
 type Loaded = IssuesSnapshot & { source?: "live" | "snapshot" | "mixed" };
@@ -22,16 +23,19 @@ function ago(iso: string) {
 export default function OpenSourcePage() {
   const router = useRouter();
   const { cvText, facts, issuePicks, setIssuePick } = useApp();
-  const { all } = useRanked();
-  const [data, setData] = useState<Loaded | null>(null);
+  const { all, text } = useRanked();
+  // Show the saved snapshot at once; swap in the live list when it arrives.
+  const [data, setData] = useState<Loaded | null>(() =>
+    (snapshot as IssuesSnapshot).issues.length ? { ...(snapshot as IssuesSnapshot), source: "snapshot" } : null,
+  );
   const [repo, setRepo] = useState("all");
   const [fitsOnly, setFitsOnly] = useState(true);
 
   useEffect(() => {
     fetch("/api/issues")
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then(setData)
-      .catch(() => setData({ ...(snapshot as IssuesSnapshot), source: "snapshot" }));
+      .then((d: Loaded) => d.issues?.length && setData(d))
+      .catch(() => setData((cur) => cur ?? { ...(snapshot as IssuesSnapshot), source: "snapshot" }));
   }, []);
 
   // The founder to write to at each company: the one you have most in common with.
@@ -57,7 +61,16 @@ export default function OpenSourcePage() {
     const os = REPO_BY_NAME.get(f.issue.repo.toLowerCase());
     const person = os && founderFor.get(os.startupId);
     if (!person) return;
-    setIssuePick(person.founder.id, { repo: f.issue.repo, number: f.issue.number, title: f.issue.title, url: f.issue.url });
+    // Quote the CV line that proves the skills this issue needs (e.g. Docker for a container issue).
+    const evidence = f.matched.length ? evidenceFor(text, f.matched.map((m) => m.toLowerCase())) : undefined;
+    setIssuePick(person.founder.id, {
+      repo: f.issue.repo,
+      number: f.issue.number,
+      title: f.issue.title,
+      url: f.issue.url,
+      skills: f.matched,
+      evidence,
+    });
     router.push(`/emails?founder=${person.founder.id}`);
   }
 
@@ -133,7 +146,7 @@ export default function OpenSourcePage() {
                 <a href={f.issue.url} target="_blank" rel="noreferrer" className="mt-0.5 inline-flex items-start gap-1 font-medium leading-snug underline-offset-4 hover:underline">
                   {f.issue.title} <ExternalLink size={12} className="mt-1 shrink-0" />
                 </a>
-                {f.issue.body && <p className="mt-1 line-clamp-2 text-[13px] text-muted">{f.issue.body}</p>}
+                {f.issue.body && <p className="mt-1 line-clamp-2 text-[13px] text-muted">{plain(f.issue.body)}</p>}
                 <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[12px]">
                   {f.matched.length > 0 && <span className="text-good">Fits you: {f.matched.join(", ")}</span>}
                   {f.issue.labels.slice(0, 4).map((l) => (
@@ -163,7 +176,8 @@ export default function OpenSourcePage() {
 
       <p className={cx("mt-8 max-w-2xl text-xs leading-relaxed text-faint")}>
         Issues come from GitHub's public search: open, unassigned, labelled "good first issue", "help wanted" or "beginner friendly", with no linked pull request. The site
-        refreshes them every 6 hours. Read the project's contributing guide before you start.
+        refreshes them every 6 hours. A project with no issues listed has none free right now: its newcomer issues are already assigned or have a pull request. Read
+        the project's contributing guide before you start.
       </p>
     </div>
   );

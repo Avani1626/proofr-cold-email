@@ -117,9 +117,12 @@ export function proofOfWorkDraft(p: RankedPerson, user: UserFacts, issue: IssueP
   const ref = `#${issue.number} in ${repoName(issue.repo)} ("${quoteTitle(issue.title)}")`;
   const work = issue.prUrl
     ? `I've opened a pull request for ${ref}: ${issue.prUrl}`
-    : `I'm working on ${ref} and plan to open a pull request for it this week: ${issue.url}`;
+    : `I'd like to take ${ref} and plan to open a pull request for it this week: ${issue.url}`;
+  // Prefer the CV line about the skills this issue needs; fall back to the strongest skill link.
   const skill = p.reasons.find((r) => r.kind === "skill" && r.evidence) ?? p.reasons.find((r) => r.evidence);
-  const proofLine = cleanEvidence(skill?.evidence);
+  const evidence = issue.evidence ?? skill?.evidence;
+  const lead = issue.evidence && issue.skills?.length ? `It's close to my day-to-day work with ${issue.skills.slice(0, 2).join(" and ")}. ` : "";
+  const proofLine = evidence ? lead + cleanEvidence(evidence).replace(/^For example: /, lead ? "" : "It's close to my day-to-day work: ") : "";
   const hiring = p.reasons.find((r) => r.kind === "hiring" && r.job);
   const ask = hiring
     ? `${issue.prUrl ? "If the PR is useful" : "Once it's up"}, would you be open to a 15-minute call about the ${hiring.job!.title} role? I've attached my CV for context.`
@@ -128,7 +131,7 @@ export function proofOfWorkDraft(p: RankedPerson, user: UserFacts, issue: IssueP
     `Hi ${firstName(p.founder.name)},`,
     "",
     `${intro} ${work}`,
-    proofLine ? `\n${proofLine.replace(/^For example: /, "It's close to my day-to-day work: ")}` : "",
+    proofLine ? `\n${proofLine}` : "",
     "",
     ask,
     "",
