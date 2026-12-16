@@ -56,7 +56,7 @@ export type UserFacts = {
 };
 
 export type MatchReason = {
-  kind: "school" | "company" | "sector" | "city" | "hometown" | "skill" | "founderPath";
+  kind: "school" | "company" | "sector" | "city" | "hometown" | "skill" | "founderPath" | "hiring";
   label: string; // short chip, e.g. "IIT Delhi"
   detail: string; // sentence used in emails / tooltips
   weight: number;
@@ -66,6 +66,8 @@ export type MatchReason = {
   phrase?: string;
   /** A line quoted from the user's own CV that proves this link. */
   evidence?: string;
+  /** For hiring signals: the open role this reason is about. */
+  job?: { title: string; url: string; location: string; reach: string };
 };
 
 export type RankedPerson = {
@@ -99,3 +101,6 @@ export type OutreachRecord = {
   note?: string;
   history: { status: OutreachStatus; at: number }[];
 };
+
+/** An open-source issue the user plans to take (or has opened a PR for) before writing to the founder. */
+export type IssuePick = { repo: string; number: number; title: string; url: string; prUrl?: string };

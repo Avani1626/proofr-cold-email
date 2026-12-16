@@ -9,7 +9,7 @@
  *    facts we gave it, so the user can fix them before sending.
  */
 import { lowerish } from "./match";
-import type { MatchReason, RankedPerson, UserFacts } from "./types";
+import type { IssuePick, MatchReason, RankedPerson, UserFacts } from "./types";
 
 const firstName = (n: string) => n.trim().split(/\s+/)[0] ?? "";
 
@@ -46,12 +46,15 @@ export function hookSentence(r: MatchReason, p: RankedPerson, user: UserFacts): 
       return `I've been following ${s.name} closely; ${lowerish(s.sector)} is the space I most want to work in.`;
     case "skill":
       return `${s.name} works on ${r.phrase ?? r.label}, which is close to my day-to-day work.`;
+    case "hiring":
+      return `I saw the ${r.job?.title ?? "engineering"} opening at ${s.name}, and it's exactly the kind of work I do.`;
     default:
       return `${s.name} is ${s.workMode === "remote-first" ? "remote-first" : "building something I care about"}, which is a big part of why I'm reaching out.`;
   }
 }
 
-export function draftFromTemplate(p: RankedPerson, user: UserFacts): { subject: string; body: string } {
+export function draftFromTemplate(p: RankedPerson, user: UserFacts, issue?: IssuePick): { subject: string; body: string } {
+  if (issue) return proofOfWorkDraft(p, user, issue);
   const top = p.reasons[0];
   const proof = p.reasons.find((r) => r.evidence)?.evidence;
   const you = user.name || "a fellow engineer";
@@ -67,16 +70,25 @@ export function draftFromTemplate(p: RankedPerson, user: UserFacts): { subject: 
     ? ` Your work on ${second.phrase ?? second.label} is also close to what I do day to day.`
     : "";
 
-  const subjectBits = [top?.label, user.headline ? user.headline.split(/[·|,]/)[0].trim() : "", `interested in ${p.startup.name}`].filter(Boolean);
+  // Timing: an open role that fits. Mention it once, by its real title.
+  const hiring = p.reasons.find((r) => r.kind === "hiring" && r.job);
+  const roleLine = hiring && top !== hiring ? ` I also saw the ${hiring.job!.title} opening on your careers page, which is exactly the kind of work I want to do.` : "";
+  const ask = hiring
+    ? `Would you be open to a 15-minute call about the ${hiring.job!.title} role, or could you point me to the hiring manager? I've attached my CV for context.`
+    : `Would you be open to a 15-minute call, or could you point me to the right person on the engineering team at ${p.startup.name}? I've attached my CV for context.`;
+
+  const subjectBits = hiring
+    ? [user.headline ? user.headline.split(/[·|,]/)[0].trim() : "", `${hiring.job!.title.split(/,|\s[-–|(]\s?/)[0].trim()} role at ${p.startup.name}`].filter(Boolean)
+    : [top?.label, user.headline ? user.headline.split(/[·|,]/)[0].trim() : "", `interested in ${p.startup.name}`].filter(Boolean);
   const subject = subjectBits.join(" | ").replace(/\b([A-Z]{3,})\b/g, (w) => (w.length > 4 ? w[0] + w.slice(1).toLowerCase() : w));
 
   const body = [
     `Hi ${firstName(p.founder.name)},`,
     "",
-    `${intro} ${hook}${bridge}`,
+    `${intro} ${hook}${bridge}${roleLine}`,
     proofLine ? `\n${proofLine}` : "",
     "",
-    `Would you be open to a 15-minute call, or could you point me to the right person on the engineering team at ${p.startup.name}? I've attached my CV for context.`,
+    ask,
     "",
     "Best,",
     firstName(you) || "",
@@ -88,8 +100,50 @@ export function draftFromTemplate(p: RankedPerson, user: UserFacts): { subject: 
   return { subject, body };
 }
 
+const repoName = (repo: string) => repo.split("/")[1] ?? repo;
+const quoteTitle = (t: string) => (t.length > 80 ? t.slice(0, 77).replace(/\s+\S*$/, "") + "…" : t).replace(/"/g, "'");
+
+/**
+ * "Proof of work" email: the user picked an open issue in the company's own
+ * repo. Before the PR exists, the email says they're taking it; once they add
+ * the PR link, it points to the work. Every fact comes from the issue itself,
+ * the CV and the founder's profile.
+ */
+export function proofOfWorkDraft(p: RankedPerson, user: UserFacts, issue: IssuePick): { subject: string; body: string } {
+  const you = user.name || "a fellow engineer";
+  const role = user.headline ? user.headline.split(/[·|,]/)[0].trim().replace(/\b([A-Z]{3,})\b/g, (w) => w[0] + w.slice(1).toLowerCase()) : "";
+  const current = user.companies[0];
+  const intro = `I'm ${you}${role ? `, a ${role.toLowerCase()}` : ""}${current ? ` at ${current}` : ""}${user.city ? `, based in ${user.city}` : ""}.`;
+  const ref = `#${issue.number} in ${repoName(issue.repo)} ("${quoteTitle(issue.title)}")`;
+  const work = issue.prUrl
+    ? `I've opened a pull request for ${ref}: ${issue.prUrl}`
+    : `I'm working on ${ref} and plan to open a pull request for it this week: ${issue.url}`;
+  const skill = p.reasons.find((r) => r.kind === "skill" && r.evidence) ?? p.reasons.find((r) => r.evidence);
+  const proofLine = cleanEvidence(skill?.evidence);
+  const hiring = p.reasons.find((r) => r.kind === "hiring" && r.job);
+  const ask = hiring
+    ? `${issue.prUrl ? "If the PR is useful" : "Once it's up"}, would you be open to a 15-minute call about the ${hiring.job!.title} role? I've attached my CV for context.`
+    : `${issue.prUrl ? "If the PR is useful" : "Once it's up"}, would you be open to a 15-minute call about engineering roles at ${p.startup.name}? I've attached my CV for context.`;
+  const body = [
+    `Hi ${firstName(p.founder.name)},`,
+    "",
+    `${intro} ${work}`,
+    proofLine ? `\n${proofLine.replace(/^For example: /, "It's close to my day-to-day work: ")}` : "",
+    "",
+    ask,
+    "",
+    "Best,",
+    firstName(you) || "",
+  ]
+    .filter((l, i, a) => !(l === "" && a[i - 1] === ""))
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n");
+  const subject = `${issue.prUrl ? "PR for" : "Taking"} ${repoName(issue.repo)}#${issue.number}: ${quoteTitle(issue.title)}`;
+  return { subject, body };
+}
+
 /** Facts the model is allowed to use, nothing else. */
-export function factSheet(p: RankedPerson, user: UserFacts) {
+export function factSheet(p: RankedPerson, user: UserFacts, issue?: IssuePick) {
   return {
     sender: {
       name: user.name,
@@ -109,15 +163,17 @@ export function factSheet(p: RankedPerson, user: UserFacts) {
     },
     whatTheyShare: p.reasons.slice(0, 3).map((r) => r.detail),
     proofFromSendersCV: p.reasons.map((r) => r.evidence).filter(Boolean).slice(0, 2),
+    openRole: p.reasons.find((r) => r.kind === "hiring")?.job?.title ?? null,
+    proofOfWork: issue ? { repo: issue.repo, issue: issue.number, title: issue.title, issueUrl: issue.url, pullRequest: issue.prUrl ?? null } : null,
   };
 }
 
-export function buildLlmPrompt(p: RankedPerson, user: UserFacts, templateDraft: string) {
-  const facts = factSheet(p, user);
+export function buildLlmPrompt(p: RankedPerson, user: UserFacts, templateDraft: string, issue?: IssuePick) {
+  const facts = factSheet(p, user, issue);
   const system =
     "You write short, warm, specific cold emails from a job-seeker to a startup founder. " +
     "Use ONLY the facts provided. Never invent achievements, numbers, names, schools, companies or opinions. " +
-    "Under 120 words. Open with the strongest shared connection. One clear ask: a 15-minute call or a referral to the right person. " +
+    "Under 120 words. Open with the strongest shared connection (or, if proofOfWork is set, with that contribution, keeping its links exactly). One clear ask: a 15-minute call or a referral to the right person. " +
     "No flattery, no buzzwords, no subject line, no placeholders. Return only the email body.";
   const userMsg =
     `FACTS (JSON):\n${JSON.stringify(facts, null, 2)}\n\n` +
@@ -130,9 +186,9 @@ export function buildLlmPrompt(p: RankedPerson, user: UserFacts, templateDraft: 
  * appear anywhere in the facts we provided. Not perfect, but it catches the
  * classic failure (the model invents a university, a metric or a project).
  */
-export function truthCheck(draft: string, p: RankedPerson, user: UserFacts, cvText: string): string[] {
+export function truthCheck(draft: string, p: RankedPerson, user: UserFacts, cvText: string, issue?: IssuePick): string[] {
   const allowed = [
-    JSON.stringify(factSheet(p, user)),
+    JSON.stringify(factSheet(p, user, issue)),
     cvText,
     p.startup.name,
     p.startup.oneLiner,

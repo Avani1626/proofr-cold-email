@@ -56,6 +56,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             })}
           </nav>
           <Link
+            href="/open-source"
+            className={cx("hidden shrink-0 text-sm md:block", path.startsWith("/open-source") ? "text-ink underline underline-offset-4" : "text-muted hover:text-ink")}
+          >
+            Contribute
+          </Link>
+          <Link
             href="/database"
             className={cx("hidden shrink-0 text-sm md:block", path.startsWith("/database") ? "text-ink underline underline-offset-4" : "text-muted hover:text-ink")}
           >

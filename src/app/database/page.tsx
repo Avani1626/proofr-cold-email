@@ -5,6 +5,8 @@ import checks from "@/data/fact-checks.json";
 import emailChecks from "@/data/email-checks.json";
 import { STARTUPS } from "@/data/startups";
 import { PROVIDER_NOTES, type DomainCheck } from "@/lib/emailFinder";
+import { publicBoardPage } from "@/lib/jobs";
+import { useJobs } from "@/lib/useJobs";
 
 const DOMAINS = new Map((emailChecks as { domains: DomainCheck[] }).domains.map((d) => [d.domain, d]));
 const SUMMARY = (checks as { summary: { facts: number; verified: number } }).summary;
@@ -17,6 +19,9 @@ export default function DatabasePage() {
   const list = STARTUPS.filter((s) => (region === "all" || (s.region ?? "India") === region) && (sector === "all" || s.sector === sector));
   const founders = STARTUPS.reduce((n, s) => n + s.founders.length, 0);
   const india = STARTUPS.filter((s) => (s.region ?? "India") === "India").length;
+  const jobs = useJobs();
+  const withBoard = Object.keys(jobs.boards).length;
+  const engRoles = Object.values(jobs.boards).reduce((n, b) => n + b.jobs.length, 0);
 
   return (
     <div>
@@ -25,10 +30,15 @@ export default function DatabasePage() {
         subtitle="The companies and founders the tool recommends from. Picked by hand from public sources, and fact-checked where a public record exists."
       />
 
-      <dl className="mb-10 grid grid-cols-2 border-y border-line md:grid-cols-4">
+      <dl className="mb-10 grid grid-cols-2 border-y border-line md:grid-cols-5">
         <Stat label="Startups" value={STARTUPS.length} note={`${india} in India, ${STARTUPS.length - india} global`} />
         <Stat label="Founders" value={founders} />
         <Stat label="Facts checked on Wikipedia" value={`${SUMMARY.verified}/${SUMMARY.facts}`} note="The rest come from company sites and press." />
+        <Stat
+          label="Public job boards"
+          value={`${withBoard}/${STARTUPS.length}`}
+          note={`${engRoles} engineering openings, ${jobs.source === "live" ? "live" : "snapshot"} as of ${new Date(jobs.fetchedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}`}
+        />
         <Stat label="Domains that accept mail" value={`${DOMAINS.size}/${STARTUPS.length}`} note={Object.entries(PROVIDERS).map(([k, v]) => `${v} ${k}`).join(", ")} />
       </dl>
 
@@ -54,6 +64,22 @@ export default function DatabasePage() {
           <p className="mt-5 border-l-2 border-ink pl-3 text-sm text-muted">
             <span className="font-medium text-ink">Cost per 1,000 founders:</span> about $0 for DNS and patterns, plus about $5 a month for a VPS that runs the mailbox
             checks slowly. Paid finders and verifiers (Hunter, NeverBounce, ZeroBounce) cost from a few dollars to tens of dollars per 1,000. The methodology doc compares them.
+          </p>
+        </div>
+      </section>
+
+      <section className="mb-10 grid gap-8 md:grid-cols-[220px_1fr]">
+        <h2 className="text-xl font-semibold leading-snug">How hiring signals work</h2>
+        <div className="max-w-2xl space-y-3 text-[15px] leading-relaxed text-muted">
+          <p>
+            Many startups publish their openings through free, public job feeds (Greenhouse, Lever and Ashby) that their own careers pages read from. A script tried
+            likely board names for all {STARTUPS.length} startups and kept a board only if the company's own name or domain appears in its job descriptions. Four
+            same-name boards belonging to other companies were rejected by hand.
+          </p>
+          <p>
+            Each opening is sorted into a role family (platform, backend, full stack…) and a level, then matched to your CV and to where you can work from. A role that
+            is "remote" but only inside the US does not count. When a startup is hiring for you, it ranks higher and your email names the role. The site re-reads the
+            feeds every 6 hours; startups without a public feed say so instead of guessing.
           </p>
         </div>
       </section>
@@ -89,6 +115,7 @@ export default function DatabasePage() {
               <th className="hidden py-2.5 pr-4 font-normal md:table-cell">City, stage</th>
               <th className="py-2.5 pr-4 font-normal">Founders</th>
               <th className="hidden py-2.5 pr-4 font-normal lg:table-cell">Why it's on the list</th>
+              <th className="py-2.5 pr-4 font-normal">Hiring</th>
               <th className="py-2.5 font-normal">Mail</th>
             </tr>
           </thead>
@@ -113,6 +140,15 @@ export default function DatabasePage() {
                   </td>
                   <td className="py-3 pr-4">{s.founders.map((f) => f.name).join(", ")}</td>
                   <td className="hidden max-w-xs py-3 pr-4 text-[13px] leading-snug text-muted lg:table-cell">{s.whyHere}</td>
+                  <td className="py-3 pr-4 text-[13px]">
+                    {jobs.boards[s.id] ? (
+                      <a href={publicBoardPage(jobs.boards[s.id])} target="_blank" rel="noreferrer" className="underline-offset-4 hover:underline">
+                        <span className="font-mono tnum">{jobs.boards[s.id].jobs.length}</span> eng. roles
+                      </a>
+                    ) : (
+                      <span className="text-faint">no public feed</span>
+                    )}
+                  </td>
                   <td className="py-3">
                     {d ? (
                       <span title={PROVIDER_NOTES[d.provider]}>

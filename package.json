@@ -10,6 +10,7 @@
     "verify:facts": "tsx scripts/verify-facts.ts",
     "try-cv": "tsx scripts/try-cv.ts",
     "postinstall": "node scripts/copy-pdf-worker.mjs",
+    "fetch:jobs": "NODE_USE_ENV_PROXY=1 tsx scripts/fetch-jobs.ts",
     "find:emails": "tsx scripts/find-emails.ts"
   },
   "dependencies": {

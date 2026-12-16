@@ -6,7 +6,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { emptyFacts } from "./extract";
-import type { Draft, OutreachRecord, OutreachStatus, UserFacts } from "./types";
+import type { Draft, IssuePick, OutreachRecord, OutreachStatus, UserFacts } from "./types";
 
 export type RegionFilter = "all" | "India" | "Global";
 export type Answers = { hometown: string; outside: string; looking: string };
@@ -23,6 +23,7 @@ type State = {
   region: RegionFilter;
   onePerCompany: boolean;
   testEmail: string; // every "send" goes here during the assignment
+  issuePicks: Record<string, IssuePick>; // founder id -> the issue the email is about
 
   setCv: (text: string, fileName: string, facts: UserFacts) => void;
   setFacts: (f: Partial<UserFacts>) => void;
@@ -35,6 +36,8 @@ type State = {
   setRegion: (r: RegionFilter) => void;
   setOnePerCompany: (v: boolean) => void;
   setTestEmail: (v: string) => void;
+  /** Attach an issue to a founder's email (or detach with null). The draft is rebuilt. */
+  setIssuePick: (founderId: string, pick: IssuePick | null) => void;
   reset: () => void;
 };
 
@@ -49,6 +52,7 @@ const initial = {
   region: "all" as RegionFilter,
   onePerCompany: true,
   testEmail: "",
+  issuePicks: {} as Record<string, IssuePick>,
 };
 
 export const useApp = create<State>()(
@@ -85,9 +89,18 @@ export const useApp = create<State>()(
       setRegion: (region) => set({ region }),
       setOnePerCompany: (onePerCompany) => set({ onePerCompany }),
       setTestEmail: (testEmail) => set({ testEmail }),
+      setIssuePick: (founderId, pick) =>
+        set((s) => {
+          const issuePicks = { ...s.issuePicks };
+          if (pick) issuePicks[founderId] = pick;
+          else delete issuePicks[founderId];
+          const drafts = { ...s.drafts };
+          delete drafts[founderId]; // the Emails page writes a fresh draft for the new context
+          return { issuePicks, drafts, selected: s.selected.includes(founderId) ? s.selected : [...s.selected, founderId] };
+        }),
       reset: () => set({ ...initial }),
     }),
-    { name: "proofr-cold-email-v1" },
+    { name: "proofr-cold-email-v1", merge: (saved, cur) => ({ ...cur, ...(saved as object), issuePicks: (saved as Partial<State>)?.issuePicks ?? {} }) },
   ),
 );
 

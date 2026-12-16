@@ -13,21 +13,26 @@ import { useRanked } from "@/lib/useRanked";
 const BLOCKED_DOMAINS = STARTUPS.map((s) => s.domain.toLowerCase());
 
 export default function EmailsPage() {
-  const { selected, drafts, setDraft, facts, outreach, setStatus, testEmail, setTestEmail, toggleSelected } = useApp();
+  const { selected, drafts, setDraft, facts, outreach, setStatus, testEmail, setTestEmail, toggleSelected, issuePicks } = useApp();
   const { byId, text } = useRanked();
   const people = useMemo(() => selected.map((id) => byId.get(id)).filter(Boolean) as RankedPerson[], [selected, byId]);
   const [activeId, setActiveId] = useState<string | null>(null);
+  // Arriving from the Contribute page: open that founder's draft.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("founder");
+    if (id) setActiveId(id);
+  }, []);
   const active = people.find((p) => p.founder.id === activeId) ?? people[0];
 
   // Create template drafts for anyone selected who doesn't have one yet.
   useEffect(() => {
     for (const p of people) {
       if (!drafts[p.founder.id]) {
-        const d = draftFromTemplate(p, facts);
+        const d = draftFromTemplate(p, facts, issuePicks[p.founder.id]);
         setDraft({ founderId: p.founder.id, ...d, source: "template", updatedAt: Date.now() });
       }
     }
-  }, [people, drafts, facts, setDraft]);
+  }, [people, drafts, facts, setDraft, issuePicks]);
 
   if (!people.length)
     return (
@@ -100,7 +105,9 @@ function Editor({
   onRemove: () => void;
   statusLabel: string;
 }) {
-  const { drafts, setDraft, facts } = useApp();
+  const { drafts, setDraft, facts, issuePicks, setIssuePick } = useApp();
+  const issue = issuePicks[person.founder.id];
+  const [prDraft, setPrDraft] = useState(issue?.prUrl ?? "");
   const draft = drafts[person.founder.id];
   const [subject, setSubject] = useState(draft?.subject ?? "");
   const [body, setBody] = useState(draft?.body ?? "");
@@ -128,8 +135,8 @@ function Editor({
     setDraft({ founderId: person.founder.id, subject: s, body: b, source, updatedAt: Date.now() });
 
   const flags = useMemo(
-    () => (draft?.source === "llm" ? truthCheck(body, person, facts, profileText) : []),
-    [body, draft?.source, person, facts, profileText],
+    () => (draft?.source === "llm" ? truthCheck(body, person, facts, profileText, issue) : []),
+    [body, draft?.source, person, facts, profileText, issue],
   );
 
   async function rewrite() {
@@ -141,8 +148,8 @@ function Editor({
       setAi({ state: "loading", msg: "Loading model…" });
       await loadModel((p) => setAi({ state: "loading", msg: p.text }));
       setAi({ state: "writing", msg: "Writing…" });
-      const template = draftFromTemplate(person, facts);
-      const { system, user } = buildLlmPrompt(person, facts, template.body);
+      const template = draftFromTemplate(person, facts, issue);
+      const { system, user } = buildLlmPrompt(person, facts, template.body, issue);
       const out = await rewriteEmail(system, user);
       if (!out || out.length < 40) throw new Error("The model returned an empty draft; keeping the template.");
       setBody(out);
@@ -160,7 +167,7 @@ function Editor({
   }
 
   function resetTemplate() {
-    const t = draftFromTemplate(person, facts);
+    const t = draftFromTemplate(person, facts, issue);
     setSubject(t.subject);
     setBody(t.body);
     save(t.subject, t.body, "template");
@@ -191,6 +198,44 @@ function Editor({
   return (
     <div className="grid gap-6 xl:grid-cols-[1fr_250px]">
       <div>
+        {issue && (
+          <div className="mb-4 border-l-2 border-good bg-paper px-4 py-3 text-sm">
+            <p className="label mb-1">Proof of work</p>
+            <p>
+              <a href={issue.url} target="_blank" rel="noreferrer" className="font-medium underline-offset-4 hover:underline">
+                {issue.repo}#{issue.number}
+              </a>{" "}
+              <span className="text-muted">{issue.title}</span>
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <input
+                value={prDraft}
+                onChange={(e) => setPrDraft(e.target.value)}
+                placeholder="Paste your pull request link once it's open"
+                aria-label="Your pull request link"
+                className="h-9 min-w-64 flex-1 rounded-md border border-line bg-canvas px-2.5 text-[13px] placeholder:text-faint"
+              />
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={prDraft.trim() === (issue.prUrl ?? "") || (!!prDraft.trim() && !/^https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/\d+/.test(prDraft.trim()))}
+                onClick={() => setIssuePick(person.founder.id, { ...issue, prUrl: prDraft.trim() || undefined })}
+              >
+                Update the email
+              </Button>
+              <button onClick={() => setIssuePick(person.founder.id, null)} className="text-[13px] text-muted underline underline-offset-4 hover:text-ink">
+                Write a normal email instead
+              </button>
+            </div>
+            {prDraft.trim() && !/^https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/\d+/.test(prDraft.trim()) && (
+              <p className="mt-1 text-[13px] text-warn">That doesn't look like a GitHub pull request link (github.com/owner/repo/pull/123).</p>
+            )}
+            <p className="mt-2 text-xs text-faint">
+              The email is much stronger with a real pull request. Comment on the issue, open the PR, then paste the link here.
+            </p>
+          </div>
+        )}
+
         {/* The letter */}
         <div className="border border-line bg-paper">
           <div className="space-y-2 border-b border-line px-6 py-4 font-mono text-[13px]">

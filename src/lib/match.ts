@@ -2,13 +2,15 @@
  * Matching engine: ranks every founder in the database for one user.
  *
  * Score = common ground (school, company, city/state, hometown)
- *       + relevance (user's skills vs what the company builds).
+ *       + relevance (user's skills vs what the company builds)
+ *       + timing (the company has an open role that fits the user; see jobs.ts).
  *
  * It is deliberately rule-based (no AI): the same input always gives the
  * same ranking, every point has a human-readable reason, and it costs nothing.
  */
 import { ALL_FOUNDERS } from "@/data/startups";
 import { canonicalCompany, canonicalSchool, containsPhrase } from "./normalize";
+import type { JobFit } from "./jobs";
 import type { Founder, MatchReason, RankedPerson, Startup, UserFacts } from "./types";
 
 export const WEIGHTS = {
@@ -20,6 +22,7 @@ export const WEIGHTS = {
   sectorInterest: 12,
   conceptCap: 48,
   remoteBonus: 4,
+  hiring: 10,
 };
 
 /** A "concept" links words on a CV to words that describe a company. */
@@ -135,7 +138,10 @@ function conceptReasons(user: UserFacts, cvText: string, s: Startup): MatchReaso
     .filter((r) => r.weight > 0);
 }
 
-export function scoreFounder(user: UserFacts, cvText: string, founder: Founder, s: Startup): RankedPerson {
+/** Best open role per startup that this user could take, from fitJobs(). */
+export type HiringMap = Map<string, JobFit>;
+
+export function scoreFounder(user: UserFacts, cvText: string, founder: Founder, s: Startup, hiring?: HiringMap): RankedPerson {
   const reasons: MatchReason[] = [];
 
   // 1. Same college
@@ -189,6 +195,19 @@ export function scoreFounder(user: UserFacts, cvText: string, founder: Founder, 
     reasons.push({ kind: "founderPath", label: "Remote-first", detail: `${s.name} is remote-first, and you're open to remote work`, weight: WEIGHTS.remoteBonus });
   }
 
+  // 8. Timing: the company is hiring for the user's kind of role, somewhere they can work
+  const fit = hiring?.get(s.id);
+  if (fit) {
+    const j = fit.job;
+    reasons.push({
+      kind: "hiring",
+      label: `Hiring: ${shortTitle(j.title)}`,
+      detail: `${s.name} has an open ${j.title} role (${j.location || "location not listed"})`,
+      weight: WEIGHTS.hiring,
+      job: { title: j.title, url: j.url, location: j.location, reach: fit.reach },
+    });
+  }
+
   // One reason per label: "Observability" as a sector and as a skill shouldn't count twice
   reasons.sort((a, b) => b.weight - a.weight);
   const seen = new Set<string>();
@@ -204,8 +223,14 @@ export function scoreFounder(user: UserFacts, cvText: string, founder: Founder, 
   return { founder, startup: s, score, reasons };
 }
 
-export function rankFounders(user: UserFacts, cvText: string): RankedPerson[] {
-  return ALL_FOUNDERS.map(({ founder, startup }) => scoreFounder(user, cvText, founder, startup))
+/** "Software Development Engineer 2, Model API Platform" -> "Software Development Engineer 2" for a chip. */
+export function shortTitle(t: string) {
+  const cut = t.split(/\s[|(]|,\s|\s[-–]\s/)[0].trim();
+  return cut.length > 38 ? cut.slice(0, 36).replace(/\s+\S*$/, "") + "…" : cut;
+}
+
+export function rankFounders(user: UserFacts, cvText: string, hiring?: HiringMap): RankedPerson[] {
+  return ALL_FOUNDERS.map(({ founder, startup }) => scoreFounder(user, cvText, founder, startup, hiring))
     .sort((a, b) => b.score - a.score || personalWeight(b) - personalWeight(a) || a.founder.name.localeCompare(b.founder.name));
 }
 

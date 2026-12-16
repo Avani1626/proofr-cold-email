@@ -3,6 +3,7 @@ import { BadgeCheck, Building2, ExternalLink, GraduationCap, Mail, X } from "luc
 import checks from "@/data/fact-checks.json";
 import emailChecks from "@/data/email-checks.json";
 import { candidates, PROVIDER_NOTES, type DomainCheck } from "@/lib/emailFinder";
+import { publicBoardPage, REACH_LABEL, type BoardResult, type JobFit } from "@/lib/jobs";
 import type { RankedPerson } from "@/lib/types";
 import { Avatar, Badge, Button } from "./ui";
 
@@ -19,11 +20,17 @@ export function ProfilePanel({
   onClose,
   selected,
   onToggle,
+  fits,
+  board,
+  jobsAsOf,
 }: {
   person: RankedPerson;
   onClose: () => void;
   selected: boolean;
   onToggle: () => void;
+  fits?: JobFit[];
+  board?: BoardResult;
+  jobsAsOf?: string;
 }) {
   const { founder: f, startup: s, reasons } = person;
   const domain = DOMAINS.get(s.domain);
@@ -75,6 +82,8 @@ export function ProfilePanel({
               <p className="text-sm text-muted">No strong overlap found. This founder is in the list for completeness.</p>
             )}
           </section>
+
+          <OpenRoles fits={fits ?? []} board={board} website={s.website} asOf={jobsAsOf} />
 
           {/* Company */}
           <section>
@@ -190,3 +199,53 @@ function FactRow({ founderId, fact, text, icon }: { founderId: string; fact: str
     </li>
   );
 }
+
+function OpenRoles({ fits, board, website, asOf }: { fits: JobFit[]; board?: BoardResult; website: string; asOf?: string }) {
+  const reachable = fits.filter((f) => f.reach !== "elsewhere" && f.reach !== "remote-elsewhere");
+  const elsewhere = fits.length - reachable.length;
+  return (
+    <section>
+      <h3 className="label mb-3">Open roles for you</h3>
+      {!board ? (
+        <p className="text-sm text-muted">
+          This company doesn't publish a public job feed we can read, so we can't tell what it's hiring for.{" "}
+          <a href={website} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-ink">
+            Check its careers page
+          </a>
+          .
+        </p>
+      ) : reachable.length ? (
+        <ul className="flex flex-col gap-3">
+          {reachable.slice(0, 5).map((f) => (
+            <li key={f.job.url} className="text-sm">
+              <a href={f.job.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium underline-offset-4 hover:underline">
+                {f.job.title} <ExternalLink size={11} />
+              </a>
+              <p className="text-[13px] text-muted">
+                {f.job.location || "Location not listed"} · {f.why.join(" · ")}
+              </p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-muted">
+          {board.jobs.length
+            ? `${board.jobs.length} engineering opening${board.jobs.length === 1 ? "" : "s"}, but none that fit your profile and location right now.`
+            : "No engineering openings right now."}
+        </p>
+      )}
+      {board && (
+        <p className="mt-3 text-xs text-faint">
+          {elsewhere > 0 && `${elsewhere} more fit your skills but are ${REACH_LABEL.elsewhere.toLowerCase()} or remote only in other countries. `}
+          From {cap(board.provider)} via{" "}
+          <a href={publicBoardPage(board)} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+            their public job board
+          </a>
+          {asOf && `, checked ${new Date(asOf).toLocaleDateString(undefined, { day: "numeric", month: "short" })}`}.
+        </p>
+      )}
+    </section>
+  );
+}
+
+const cap = (p: string) => p[0].toUpperCase() + p.slice(1);

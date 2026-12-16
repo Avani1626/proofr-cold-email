@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ProfilePanel } from "@/components/ProfilePanel";
 import { Badge, Button, Empty, LinkButton, PageHeader, ScoreBar, cx } from "@/components/ui";
+import { shortTitle } from "@/lib/match";
 import { STATUS_LABEL, useApp, type RegionFilter } from "@/lib/store";
 import type { RankedPerson } from "@/lib/types";
 import { useRanked } from "@/lib/useRanked";
@@ -13,8 +14,10 @@ const PERSONAL = ["school", "company", "city", "hometown"];
 export default function PeoplePage() {
   const router = useRouter();
   const { cvText, region, setRegion, onePerCompany, setOnePerCompany, selected, toggleSelected, setSelected, outreach } = useApp();
-  const { ranked } = useRanked();
+  const { ranked: rankedAll, jobs, fits, hiring } = useRanked();
   const [q, setQ] = useState("");
+  const [hiringOnly, setHiringOnly] = useState(false);
+  const ranked = useMemo(() => (hiringOnly ? rankedAll.filter((p) => hiring.has(p.startup.id)) : rankedAll), [rankedAll, hiring, hiringOnly]);
   const [open, setOpen] = useState<RankedPerson | null>(null);
 
   const rows = useMemo(() => {
@@ -81,6 +84,10 @@ export default function PeoplePage() {
           ))}
         </div>
         <label className="flex items-center gap-2 text-muted">
+          <input type="checkbox" checked={hiringOnly} onChange={(e) => setHiringOnly(e.target.checked)} className="accent-ink" />
+          Hiring for you <span className="font-mono text-xs text-faint tnum">{new Set(rankedAll.filter((p) => hiring.has(p.startup.id)).map((p) => p.startup.id)).size}</span>
+        </label>
+        <label className="flex items-center gap-2 text-muted">
           <input type="checkbox" checked={onePerCompany} onChange={(e) => setOnePerCompany(e.target.checked)} className="accent-ink" />
           One contact per company
         </label>
@@ -103,7 +110,7 @@ export default function PeoplePage() {
             {rows.map((p, i) => {
               const isSel = selected.includes(p.founder.id);
               const status = outreach[p.founder.id]?.status;
-              const top = p.reasons[0];
+              const top = p.reasons.find((r) => r.kind !== "hiring"); // the hiring line has its own spot
               return (
                 <tr
                   key={p.founder.id}
@@ -130,6 +137,11 @@ export default function PeoplePage() {
                   <td className="py-3 pr-4">
                     <div>{p.startup.name}</div>
                     <div className="text-[13px] text-muted">{p.startup.sector}</div>
+                    {hiring.get(p.startup.id) && (
+                      <div className="mt-1 font-mono text-[11px] text-good" title={hiring.get(p.startup.id)!.job.title}>
+                        hiring · {shortTitle(hiring.get(p.startup.id)!.job.title)}
+                      </div>
+                    )}
                   </td>
                   <td className="hidden py-3 pr-4 text-muted md:table-cell">{p.startup.city}</td>
                   <td className="py-3 pr-4">
@@ -154,6 +166,7 @@ export default function PeoplePage() {
       <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[13px] text-muted">
         <Badge tone="good">Personal: same college, company or city</Badge>
         <Badge tone="brand">Relevance: your work matches what they build</Badge>
+        <span className="font-mono text-xs text-good">hiring · open role that fits you, from their public job board</span>
       </p>
 
       {open && (
@@ -162,6 +175,9 @@ export default function PeoplePage() {
           onClose={() => setOpen(null)}
           selected={selected.includes(open.founder.id)}
           onToggle={() => toggleSelected(open.founder.id)}
+          fits={fits.get(open.startup.id)}
+          board={jobs.boards[open.startup.id]}
+          jobsAsOf={jobs.fetchedAt}
         />
       )}
     </div>

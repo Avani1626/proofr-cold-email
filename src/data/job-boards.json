@@ -1,0 +1,86 @@
+{
+  "cred": {
+    "provider": "lever",
+    "slug": "cred"
+  },
+  "meesho": {
+    "provider": "lever",
+    "slug": "meesho"
+  },
+  "sarvam-ai": {
+    "provider": "ashby",
+    "slug": "sarvam"
+  },
+  "atlan": {
+    "provider": "ashby",
+    "slug": "atlan"
+  },
+  "inmobi": {
+    "provider": "greenhouse",
+    "slug": "inmobi"
+  },
+  "truefoundry": {
+    "provider": "greenhouse",
+    "slug": "truefoundry"
+  },
+  "pocket-fm": {
+    "provider": "lever",
+    "slug": "pocketfm"
+  },
+  "signoz": {
+    "provider": "ashby",
+    "slug": "signoz"
+  },
+  "druva": {
+    "provider": "greenhouse",
+    "slug": "druva"
+  },
+  "devrev": {
+    "provider": "greenhouse",
+    "slug": "devrev"
+  },
+  "cloudsek": {
+    "provider": "greenhouse",
+    "slug": "cloudsek"
+  },
+  "posthog": {
+    "provider": "ashby",
+    "slug": "posthog"
+  },
+  "supabase": {
+    "provider": "ashby",
+    "slug": "supabase"
+  },
+  "grafana-labs": {
+    "provider": "greenhouse",
+    "slug": "grafanalabs"
+  },
+  "tailscale": {
+    "provider": "greenhouse",
+    "slug": "tailscale"
+  },
+  "honeycomb": {
+    "provider": "greenhouse",
+    "slug": "honeycomb"
+  },
+  "temporal": {
+    "provider": "ashby",
+    "slug": "temporal"
+  },
+  "vercel": {
+    "provider": "greenhouse",
+    "slug": "vercel"
+  },
+  "render": {
+    "provider": "ashby",
+    "slug": "render"
+  },
+  "zapier": {
+    "provider": "ashby",
+    "slug": "zapier"
+  },
+  "kong": {
+    "provider": "ashby",
+    "slug": "kong"
+  }
+}
